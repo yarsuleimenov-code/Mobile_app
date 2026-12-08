@@ -1,14 +1,14 @@
 # Техническое задание Mobile App
 
-**Draft 1.2 — 2026-10-16. Согласованная бизнес-основа Release 1; финальная приёмка ТЗ не выполнена.** Основание: утверждённые UI/UX и реализованная логика прототипа, [baseline](../PROJECT_BASELINE.md), [решения](../decisions/DECISION_LOG.md) и текущая задача owner Phase 2. Текущий остаток [15 OQ и согласованный scope](RELEASE_1_DECISIONS.md) учитывает 12 согласованных и 3 отложенных BD. Это полный проект требований с обозначенными пробелами, не окончательная архитектура/API/roadmap.
+**Draft 1.3 — 2026-12-02; пакет передачи 1.1. Согласованная бизнес-основа Release 1; финальная production-приёмка не выполнена.** Основание: утверждённые UI/UX, [baseline](../PROJECT_BASELINE.md), [решения](../decisions/DECISION_LOG.md) и поручение owner обновить ТЗ. Текущий остаток [15 OQ и согласованный scope](RELEASE_1_DECISIONS.md) учитывает 12 согласованных и 3 отложенных BD. [Рабочий цикл, R1-CYCLE-01–07 и вопросы реализации](RELEASE_1_WORKFLOW_AND_QUESTIONS.md) дополняют существующие FR/AC, сохраняя их ID. Android целиком в Release 1 пока не включён подтверждённым решением.
 
-Пакет передачи: **Mobile App Release 1 — ТЗ v1.0, 2026-10-16**. Статус: подготовлен для передачи команде с явно отмеченными уточнениями. [DEVELOPMENT_HANDOFF](../DEVELOPMENT_HANDOFF.md) задаёт состав и порядок работы. Версия пакета не меняет статусы отдельных решений и не означает окончательного утверждения всех деталей.
+Пакет передачи: **Mobile App Release 1 — v1.1, 2026-12-02**. [DEVELOPMENT_HANDOFF](../DEVELOPMENT_HANDOFF.md) задаёт состав и порядок воспроизведения; исходный пакет v1.0 остаётся историей. Версия пакета не меняет статусы открытых решений.
 
 ## Назначение и бизнес-цели
 
 Актуализация [HOV-001](QR_LOCATION_VERIFICATION_INCREMENT_2026_11_03.md). Генерация и проверка этикетки фиксируют местоположение в отдельном сценарии. Результат не входит в условия подписи Pickup/Supplemental/Delivery. Production QR-связь и координаты точек требуют подтверждения.
 
-Текущая реализация описана в [Pickup и Delivery — шаги 1–7](PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md). Локальные статусы остановок, форма фото и Packing photos относятся к браузерному прототипу. Для целевой обработки недоступных фото действует BD-09.
+Текущая реализация на 2026-11-10, reference `3f5b37d`, описана в [Pickup и Delivery, шаги 1–13 и уточнения для разработки](PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md). Добавлены правила Start/Complete stop, Fail/Undo, заливки статусов, Route Loading и возврата на склад, а также привязки подписи к посещению и совместимости сохранённых Delivery. Базовые FR/AC сохраняют свои ID. Локальные статусы, Reference/Packing photos и очередь относятся к браузерному прототипу. Для целевой обработки недоступных фото действует BD-09.
 
 Актуализация 2026-10-27: COM-001 описывает уже принятый блок Inbox/Calls прототипа `0c948b4`; FR-001/044/045 и UC-16 уточнены, добавлены отдельные COM-AC/CALL-TC. Остальные требования draft 1.2 и отложенный scope реальной телефонии сохраняются.
 
@@ -37,7 +37,7 @@
 | Confirmed reference scope | Home/Tasks/Scan/Inbox/More; ручные и назначенные Pickup/Dropoff; draft/groups/measurements/photos; Order details/Requirements/contacts/map-copy; eBOL/signature/OTP/Supplemental/POD/version actions/email-copy; Cargo/labels; Interstate load/review/Trip/BOL/receive/archive; Pre/Post-trip; communications; help и служебные reference controls |
 | Accepted product concepts | Раздельные local handoffs; Same Day через RouteRun, Order-owned movement_type; UUIDv7 opaque identity/alias; immutable facts/versions, correction/reversal; PD-014 ownership |
 | Scope после ответов BD | Внутренний dispatch/Same Day orchestration не требуется; Interstate позднее; exceptions через диспетчера и skip. Полный доступ зарегистрированным, gate только route import, платформа iPhone/iPad. Mapping/session/conflicts/hardware/NFR параметры ещё открыты |
-| Не включать автоматически | Redesign, route optimization, payment/billing, полноценную ERP/desktop administration, shift accounting, repair management, новые incoming/missed calls/call history, barcode standalone Sheets scope, replacement label flow без решения |
+| Не включать автоматически | Redesign, route optimization, payment/billing, полноценную ERP/desktop administration, shift accounting, repair management, production-телефонию (Inbox/Calls остаётся принятой reference-базой COM-001), barcode standalone Sheets scope, replacement label flow без решения |
 | Вне этой документационной задачи | Изменение кода/UI/workflows/моделей/config, реализация интеграций, финальная физическая БД/stack и commit/push. Architecture draft и Development Plan зависимостей подготовлены отдельно |
 
 Это каталог reference функциональности. Колонка Release 1 у каждого FR задаёт применимость; ранние scope/actor описания ниже читаются с уточнениями BD-01–15. Ядро первого релиза определено BD-01/03; см. [scope](RELEASE_1_DECISIONS.md#scope-первого-релиза). Поздние и условные модули не включаются автоматически. Реальный способ реализации camera/scan/print/SMS/files определяется после требований, без подмены имитаций внешними гарантиями.
@@ -246,26 +246,26 @@
 
 **Предрейсовый осмотр**
 
-В текущем прототипе шаг 10 заменяет Check → Photos на Vehicle → Equipment → Review и добавляет одометр в обоих осмотрах. Поведение прототипа описано в [UC-04](WORKFLOWS_AND_USE_CASES.md#uc-04). Ниже сохранена ранее согласованная база Release 1.
+Действующий процесс — Vehicle → Equipment → Review, шаг 10 принятого прототипа. Прежние четыре Pass/Issue сохраняются только в истории завершённых записей; не являются условиями нового осмотра.
 
 | Поле | Требование |
 |---|---|
 | Module / Workflow | Inspections / [UC-04](WORKFLOWS_AND_USE_CASES.md#uc-04) |
 | Статус | Confirmed |
 | Release 1 | Core / сохраняемая база первого этапа |
-| Описание | Сохранить Check → Photos → Review: четыре проверки, 13 обязательных фото с камеры и attestation. |
-| Бизнес-правило | На Check четыре пункта: Lights & reflectors, Windows, mirrors & wipers, Leaks under vehicle, Emergency equipment. Для завершения все четыре должны быть Pass. На Photos требуется по одному фото на карточку: Front, Rear, Driver side, Passenger side, Dashboard, Tires & wheels, 2x Dollies, Hand truck, Scales, 2x Utility knifes/Measuring tape, Lamp, DeWalt case, Milwaukee open bag. Загрузка из галереи недоступна. |
+| Описание | Пять фото машины и начальный одометр → восемь фото оборудования → подтверждение водителя. |
+| Бизнес-правило | Нужны Front, Rear, Driver side, Passenger side, Dashboard; затем Tires & wheels, 2x Dollies, Hand truck, Scales, 2x Utility knifes/Measuring tape, Lamp, DeWalt case, Milwaukee open bag. Одометр — целое неотрицательное число в mi. Ответственный подставляется из учётной записи; нет нового Pass/Issue-чек-листа. Все 13 фото обязательны, галерея недоступна; BD-09 на осмотр не распространяется. |
 | Пользователь / роль | Водитель |
 | Предусловия | Открыт незавершённый Pre-trip vehicle cycle. |
-| Основной сценарий | Ответить по checks → сделать 13 фото → подтвердить attestation → завершить. |
+| Основной сценарий | Vehicle/odometer → Equipment → Review/attestation → сохранить completed и открыть импорт маршрута Spoke. |
 | Альтернативные сценарии | Прервать и продолжить сохранённый осмотр; завершённый результат read-only. |
-| Исключения / ошибки | Issue, недостающее фото, отсутствие attestation/camera или ошибка сохранения не дают объявить успешный осмотр. |
+| Исключения / ошибки | Недостающее фото, невалидный/пустой одометр, отсутствие attestation/camera или ошибка сохранения не дают passed. Неисправности и допуск после ремонта/смены машины — RQ-04. |
 | Связанные сущности | Vehicle context, Inspection, Check, Photo |
 | Источник | [preTripInspectionDomain](../../wireframe/src/preTripInspectionDomain.ts); [PreTripInspectionScreen](../../wireframe/src/screens/PreTripInspectionScreen.tsx) |
 | Нерешённые зависимости | OQ-05, OQ-12 |
 
-- **FR-009-AC1:** При одном Issue осмотр не получает passed.
-- **FR-009-AC2:** Четыре Pass, все 13 обязательных фото и attestation позволяют завершить осмотр. Загрузка из галереи недоступна.
+- **FR-009-AC1:** Без любого из 13 фото, валидного одометра или подтверждения завершение невозможно; ошибка записи не открывает маршрут.
+- **FR-009-AC2:** Все 13 фото, одометр и attestation сохраняют ответственного/время и открывают импорт. Остальные функции и складская Route Loading не блокируются; старые осмотры остаются читаемыми.
 
 ### FR-010
 
@@ -277,18 +277,18 @@
 | Статус | Confirmed |
 | Release 1 | Core / сохраняемая база первого этапа |
 | Описание | Сохранить Post-trip, историю пар осмотров и Start next vehicle cycle. |
-| Бизнес-правило | Issue требует описания, но не запрещает Post-trip report; незавершённые stops требуют acknowledgment, не закрываются автоматически. |
+| Бизнес-правило | Для загруженного маршрута сначала отдельно Complete route по возвращении на склад; активные/необработанные stops блокируют возврат. Failed с причиной считается обработанным, не успешным. Открытие экрана не начинает Post-trip; startedAt фиксируется явным действием. В день без маршрута пользователь явно завершает использование машины. |
 | Пользователь / роль | Водитель |
 | Предусловия | Есть completed Pre-trip; Post-trip ещё не завершён. |
-| Основной сценарий | Те же четыре проверки и 13 фото, что в FR-009 → attestation → завершение → новый cycle. При Issue требуется описание. |
+| Основной сценарий | Явное начало → пять фото машины/конечный одометр → восемь фото оборудования → attestation → завершение → новый cycle. При обоих показаниях пробег = end − start. |
 | Альтернативные сценарии | Просмотр completed/history read-only; следующий cycle очищает текущий осмотр, сохраняя историю. |
-| Исключения / ошибки | Без issue reason, фото, attestation или acknowledgement при unfinished stops отчёт не завершается. |
+| Исключения / ошибки | Без 13 фото, валидного одометра/attestation или при end < start отчёт не завершается. Просмотр/Back до начала не блокирует импорт маршрута. Исторический Issue сохраняется; новая fleet recovery policy — RQ-04. |
 | Связанные сущности | Vehicle cycle, Pre/Post Inspection, Stop count |
 | Источник | [postTripInspectionDomain](../../wireframe/src/postTripInspectionDomain.ts); [postTripInspection tests](../../wireframe/src/postTripInspectionDomain.test.ts) |
 | Нерешённые зависимости | OQ-12 |
 
-- **FR-010-AC1:** Post-trip с описанным Issue завершается без автоматического завершения задач/Trip.
-- **FR-010-AC2:** Новый cycle сохраняет предыдущую пару и снова требует Pre-trip.
+- **FR-010-AC1:** Pre-trip → открыть Post-trip → Back без старта: импорт остаётся доступным, startedAt и новая запись очереди отсутствуют. При загруженном маршруте Post-trip блокируется до Complete route; возврат и осмотр имеют разные времена.
+- **FR-010-AC2:** После явного начала 13 фото, допустимый конечный одометр и attestation завершают Post-trip с ответственным/пробегом; новый cycle сохраняет пару и требует Pre-trip. Старые записи без начального одометра не получают вымышленный пробег.
 
 ### FR-011
 
@@ -438,18 +438,18 @@
 | Статус | Confirmed |
 | Release 1 | Core / сохраняемая база первого этапа |
 | Описание | Сохранить последовательность contact confirmation → обязательная подпись водителя на каждой передаче. |
-| Бизнес-правило | Contact: device signature либо verified OTP; водитель подписывает всегда. Подтверждение относится к evidence и exceptions, не к отсутствию damage. |
+| Бизнес-правило | Contact: device signature либо verified OTP; водитель подписывает всегда. Для оригинального Pickup и Delivery при фактической передаче допустим Unable to get contact confirmation с причиной: контакт остаётся pending, водитель подписывает. Это не согласие от имени клиента. |
 | Пользователь / роль | Контакт; водитель Zaberman |
 | Предусловия | Review и имена участников заполнены; evidence актуален. |
 | Основной сценарий | Контакт подтверждает → водитель видит подтверждение и подписывает → lock. |
-| Альтернативные сценарии | OTP заменяет только подпись контакта; Supplemental использует ту же последовательность. |
-| Исключения / ошибки | Нет подписи водителя или contact confirmation — lock недоступен; автоиспользование сохранённой подписи без подтверждения/делегации запрещено. |
+| Альтернативные сценарии | OTP заменяет только подпись контакта. Unable to get contact confirmation → причина → подпись водителя → locked version с Contact confirmation pending и одной follow-up записью на этап. Для Supplemental сохраняется подтверждение контакта. |
+| Исключения / ошибки | Нет подписи водителя или нет ни contact confirmation, ни допустимого исключения с причиной — lock недоступен. Если груз не передан, использовать Fail stop. Автоиспользование подписи/фиктивный OTP запрещены. Закрытие follow-up и поздняя подпись — Q-CONTACT. |
 | Связанные сущности | Contact/driver Confirmation, Evidence version |
 | Источник | [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [PickupSignatureScreen](../../wireframe/src/screens/PickupSignatureScreen.tsx); [DeliverySignatureScreen](../../wireframe/src/screens/DeliverySignatureScreen.tsx); [Stage 0 PD-001–014](../system-report/STAGE_0_PRODUCT_DECISIONS.md) |
 | Нерешённые зависимости | OQ-06, OQ-08 |
 
 - **FR-017-AC1:** OTP verified без driver signature не позволяет lock.
-- **FR-017-AC2:** Документ с описанным damage можно подтвердить; signer/method/time сохраняются.
+- **FR-017-AC2:** Для original Pickup/Delivery непустая причина и подпись водителя сохраняют pending contact в eBOL/POD, одну follow-up запись и допускают Complete stop текущего визита; без причины/водителя — отказ. Damage не запрещает подтверждение, signer/method/time сохраняются. Supplemental не получает это исключение автоматически.
 
 ### FR-018
 
@@ -557,8 +557,8 @@
 | Пользователь / роль | Контакт Delivery; водитель |
 | Предусловия | Pickup locked; Delivery review подготовлен. |
 | Основной сценарий | Review → signature/OTP контакта → driver signature → lock Delivery. |
-| Альтернативные сценарии | Повторное открытие locked Delivery read-only; комментарии подчиняются FR-019. |
-| Исключения / ошибки | Нет Pickup lock/Delivery evidence, другой Order, неполные confirmations — завершение запрещено. |
+| Альтернативные сценарии | Contact pending с причиной и подписью водителя по FR-017; follow-up не меняет исходный PDF. Повторное открытие locked Delivery read-only; комментарии подчиняются FR-019. |
+| Исключения / ошибки | Нет Pickup lock/Delivery evidence, другой Order, нет driver signature либо допустимого contact confirmation/исключения FR-017 — завершение запрещено. |
 | Связанные сущности | Order eBOL, DeliverySnapshot, Confirmation |
 | Источник | [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [DeliverySignatureScreen](../../wireframe/src/screens/DeliverySignatureScreen.tsx) |
 | Нерешённые зависимости | OQ-07, OQ-08 |
@@ -1258,7 +1258,7 @@ Reference округляет объём до двух десятичных зн�
 | Контекст Order/stop/revision | Нельзя подтвердить чужой заказ/stale review; выбор нового Order явный | FR-002/014/020 |
 | Pickup readiness | Сохранённый draft, достоверный контекст Order/places; недоступные сведения/фото с обязательным комментарием BD-09, без выдуманных значений | FR-011–014 |
 | Damage | Exception reason обязателен при damage; damage не блокирует handoff при evidence | FR-017/021/022 |
-| Signing | Verified contact signature/OTP + driver; без review/locked prerequisites подпись не принимается | FR-016–019/022 |
+| Signing | Contact signature/verified OTP либо допустимый contact pending с причиной по FR-017 для original Pickup/Delivery; driver signature обязательна. Без review/locked prerequisites подпись не принимается | FR-016–019/022 |
 | Supplemental | Новые IDs/version; unsigned additions блокируют Delivery confirmation | FR-015/020/021 |
 | Loading/receiving | Проверка membership; duplicate не удваивает, unknown не меняет состав; missing requires acknowledgment | FR-034–038 |
 | Storage/sync failure | Не объявлять сохранение/подтверждение, которого не произошло; сохранить возможность retry; серверные гарантии отдельно | FR-011/021/046, NFR-001–006 |

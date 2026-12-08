@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress'
 
-const appUrl = 'https://yarsuleimenov-code.github.io/Mobile_app/'
+const appUrl = '/../'
 
 const ruSidebar = [
   {
@@ -79,7 +79,7 @@ export default defineConfig({
         nav: [
           { text: 'Русский', link: '/ru/' },
           { text: 'English', link: '/en/' },
-          { text: 'Open Mobile App', link: appUrl },
+          { text: 'Open Mobile App', link: appUrl, target: '_self' },
         ],
       },
     },
@@ -107,7 +107,7 @@ export default defineConfig({
             ],
           },
           { text: 'English', link: '/en/' },
-          { text: 'Открыть приложение', link: appUrl },
+          { text: 'Открыть приложение', link: appUrl, target: '_self' },
         ],
         sidebar: ruSidebar,
         outlineTitle: 'На странице',
@@ -146,13 +146,14 @@ export default defineConfig({
             ],
           },
           { text: 'Русский', link: '/ru/' },
-          { text: 'Open Mobile App', link: appUrl },
+          { text: 'Open Mobile App', link: appUrl, target: '_self' },
         ],
         sidebar: enSidebar,
       },
     },
   },
   themeConfig: {
+    i18nRouting: false,
     search: {
       provider: 'local',
     },

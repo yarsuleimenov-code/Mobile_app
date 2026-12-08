@@ -4,7 +4,11 @@
 
 **Draft 1.0, 2026-10-16.** Переходы описывают утверждённый reference; production переходы, отмеченные Needs Decision, не добавляют функциональность. Источники каждого UC перечислены в связанных [FR](TECHNICAL_SPECIFICATION.md) и [NFR](NON_FUNCTIONAL_REQUIREMENTS.md); номера подтверждённых правил см. [decision log](../decisions/DECISION_LOG.md). Различаются draft, locally saved, locked document snapshot и authoritative server fact.
 
+Актуализация пакета **1.1 от 2026-12-02**: полный [рабочий цикл, R1-CYCLE-01–07 и вопросы реализации](RELEASE_1_WORKFLOW_AND_QUESTIONS.md). Route Loading независим от Pre-trip; возврат и Post-trip имеют отдельные времена; просмотр Post-trip не начинает осмотр.
+
 ## Сквозной handoff
+
+Актуальный reference 2026-11-10 — [шаги 1–13 и правила посещения остановки](PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md#уточнения-для-реализации-и-qa), прототип `3f5b37d`. Подпись сохраняет текущую точку даже при переходе через Pickup review. После подписи требуется отдельная Complete stop, которая освобождает следующую точку. Для старых подписей без привязки действуют условия однозначности и времени из дополнения.
 
 Актуализация [HOV-001](QR_LOCATION_VERIFICATION_INCREMENT_2026_11_03.md). Местоположение фиксируется при создании этикеток; Check label проверяет код и адрес отдельно от подписания UC-05/06/08.
 
@@ -17,6 +21,8 @@ flowchart TD
   D --> E{Contact method}
   E -->|Signature| F[Contact signing]
   E -->|OTP| G[Verified OTP]
+  E -->|Original Pickup: reason recorded| Q[Contact pending and follow-up]
+  Q --> H
   F --> H[Driver signing]
   G --> H
   H --> I[Pickup snapshot locked locally]
@@ -130,7 +136,7 @@ RQ-01 определяет freeze checkpoint; диаграмма не утвер
 |---|---|
 | Статус | Confirmed reference |
 | Начальное состояние | Pre-trip required/in_progress либо Pre passed и Post-trip ещё не завершён. |
-| Последовательность экранов/действий | Pre и Post: пять фото машины и одометр → восемь фото оборудования → подтверждение водителя. После загруженного маршрута Post открывается после Complete route на складе. При наличии обоих показаний рассчитывается пробег. |
+| Последовательность экранов/действий | Pre и Post: пять фото машины и одометр → восемь фото оборудования → подтверждение водителя. После загруженного маршрута Post открывается после Complete route на складе; startedAt фиксируется только явным началом, просмотр и Back не меняют допуск к импорту. При наличии обоих показаний рассчитывается пробег. |
 | Валидации | Все 13 фото, целое неотрицательное показание одометра и подтверждение обязательны. При известном начальном показании конечное должно быть не меньше. |
 | Системные операции / изменение состояния | Сохранить current cycle и историю пар; завершённые записи сохраняют исходный набор ответов и фото. Следующий цикл архивирует пару и применяет текущие требования. |
 | Конечное состояние | Pre passed открывает Home gate; Post completed не завершает Order/Trip, новый Pre required. |
@@ -146,8 +152,8 @@ RQ-01 определяет freeze checkpoint; диаграмма не утвер
 |---|---|
 | Статус | Confirmed reference; freeze checkpoint Needs Decision |
 | Начальное состояние | Planned/manual Order; original Pickup не locked; editable draft. |
-| Последовательность экранов/действий | Home/Task → Pickup → groups/measurements/photos → saved → Continue → draft ready → Open Pickup review → contact signature либо UC-07 OTP → driver signature → lock. |
-| Валидации | Достоверный Order/place context, актуальный review; недоступные фото/размеры/вес/иные сведения — комментарий менеджера что отсутствует и почему; contact и driver confirmation остаются обязательны. |
+| Последовательность экранов/действий | Home/Task → Pickup → groups/measurements/photos → saved → Continue → draft ready → Open Pickup review → contact signature либо UC-07 OTP либо допустимое исключение contact pending с причиной → driver signature → lock. |
+| Валидации | Достоверный Order/place context, актуальный review; недоступные фото/размеры/вес/иные сведения — комментарий менеджера что отсутствует и почему; driver confirmation обязателен; для original Pickup допустим contact pending с причиной по FR-017. |
 | Системные операции / изменение состояния | Draft→CargoRecord/local eBOL review; до lock evidence обновляется; после final driver lock eBOL pickup_locked и original snapshot immutable. |
 | Конечное состояние | Pickup snapshot locked локально; authoritative operation close и sync отдельны. |
 | Альтернативные ветки | Нет фото/измерений: сохранённый комментарий BD-09 допускает review; без него блокировка. Ошибка записи — retry, не success. Labels перед review; draft может оставаться незавершённым. |
@@ -194,7 +200,7 @@ RQ-01 определяет freeze checkpoint; диаграмма не утвер
 |---|---|
 | Статус | Confirmed reference; authoritative checkpoint Needs Decision |
 | Начальное состояние | Order CargoRecord найден; Delivery ещё не locked. |
-| Последовательность экранов/действий | Home/Tasks → Delivery → сверка заказа и Pickup evidence → Delivery photo или Record damage → Continue to Delivery review. После Pickup lock: review → подпись контакта или OTP → подпись водителя → завершённый eBOL. Для назначенной остановки затем доступно Complete stop. |
+| Последовательность экранов/действий | Home/Tasks → Delivery → сверка заказа и Pickup evidence → Delivery photo или Record damage → Continue to Delivery review. После Pickup lock: review → подпись контакта/OTP либо допустимый pending с причиной → подпись водителя → завершённый eBOL. Для назначенной остановки затем доступно Complete stop. |
 | Валидации | Прототип требует фото Delivery либо фото повреждения с описанием. Для Release 1 правило недоступных материалов с объяснением задано BD-09. Нужны правильный заказ, актуальная версия и подтверждения. |
 | Системные операции / изменение состояния | Сохранить Delivery draft; при Pickup locked подготовить Delivery review без завершения доставки. Подпись водителя фиксирует eBOL, а для назначенной точки — привязку к визиту. Локальный record переходит в dropoff_complete. |
 | Конечное состояние | При обеих locked snapshots eBOL completed, POD доступен; локальный record завершён после финального подтверждения. Production authoritative close/sync остаются отдельными. |
@@ -227,7 +233,7 @@ RQ-01 определяет freeze checkpoint; диаграмма не утвер
 | Статус | Confirmed reference; real files Proposed |
 | Начальное состояние | Editable draft либо read-only подписанный evidence. |
 | Последовательность экранов/действий | В draft выбрать category → camera/gallery → preview/filter → удалить выбранное фото → autosave; открыть locked version для чтения. |
-| Валидации | ID/handoff/Order context; cargo minimum перед review; inspection camera-only отдельно. |
+| Валидации | ID/handoff/Order context; недоступные cargo фото допускаются с объяснением BD-09, без общего hard minimum; inspection camera-only и 13 фото отдельно. |
 | Системные операции / изменение состояния | Сохранить metadata/фото связи в draft/queue; frozen набор версии не заменять текущей коллекцией. |
 | Конечное состояние | Фото относится к нужной передаче и версии; новая revision остаётся pending до своей синхронизации. |
 | Альтернативные ветки | Unavailable camera — cargo gallery где доступна; category filter не удаляет данные. |

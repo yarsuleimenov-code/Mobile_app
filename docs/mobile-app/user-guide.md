@@ -10,7 +10,9 @@ The current prototype uses **John Doe** as the signed-in employee. **More** show
 
 ## Getting started and navigation
 
-![Home with today's stops](images/home.png)
+Main sequence: warehouse **Route Loading** when preparing tomorrow’s route → **Pre-trip** before departure → **Load today’s route** → **Start Pickup / Start Delivery**, handoff and separate **Complete stop** at each address → **Complete route** after returning to the warehouse → separately started **Post-trip** → **Sync now**. Warehouse loading does not require the inspection; tomorrow’s load and today’s route are separate sample plans in the prototype. [Short steps](quick-start.md#before-you-start).
+
+![Home with inspection and route controls](images/home.png)
 
 The first screen is **Cargo operations**. The compact **Manual operations** row contains **Pickup** and **Delivery** for opening an operation directly, even without a loaded route. For additional places on a signed Pickup, use **Recent operations → Add places** or resume **Supplemental Pickup** from **Pickup drafts**; the original signed version remains locked. The **Pre-trip inspection** card controls access to **Load today’s route**: the route remains locked until the inspection passes. A loaded route displays simulated Spoke stops with Order number, sequence, scheduled time, operation, quantity and address. Search the loaded stops by External ID. Order documents, saved Pickup drafts and Recent operations appear below when there are corresponding local records.
 
@@ -59,6 +61,8 @@ The code contains older Home, Pickup, Delivery and Same Day components that are 
 
 ## Pre-trip inspection
 
+![Pre-trip vehicle photos and odometer](images/pre-trip.png)
+
 1. From Home, select **Start** or **Continue** in **Pre-trip inspection**.
 2. On **Vehicle**, capture the four sides of the vehicle and the dashboard. Enter the odometer in whole miles and select **Continue to equipment**.
 3. Capture all eight **Equipment** photos and select **Review inspection**. Review the 13 captured items, odometer and responsible driver.
@@ -66,7 +70,11 @@ The code contains older Home, Pickup, Delivery and Same Day components that are 
 
 ## Post-trip inspection
 
-1. Open **Post-trip inspection** from Home after completing Pre-trip. If you used a route, record your warehouse return with **Complete route** first.
+![Post-trip start confirmation](images/post-trip-start.png)
+
+![Completed Post-trip with driver, times and mileage](images/post-trip.png)
+
+1. Open **Post-trip inspection** from Home after completing Pre-trip. Viewing and returning Home does not start the inspection. Select **Start Post-trip** when ready; without a route, explicitly select **End vehicle use & start Post-trip**. If you used a route, record your warehouse return with **Complete route** first.
 2. Capture the same 13 photos across **Vehicle** and **Equipment** and enter the ending odometer. If a start reading exists, the end cannot be lower. The review shows the difference as **Trip distance**.
 3. Confirm the record and select **Complete Post-trip**.
 4. **Start next vehicle cycle** archives the pair under **Previous vehicle inspections**. Completed records are read-only. Older records may have no odometer or driver name.
@@ -75,9 +83,13 @@ Drafts and captured-photo markers are saved in the browser. If **Camera unavaila
 
 ## Complete the route at the warehouse
 
+![Warehouse return confirmation before Post-trip](images/route-completion.png)
+
 Home shows **Return to warehouse** when every stop is completed or marked **Failed** with a reason. After arriving at the warehouse, select **Complete route**. The recorded return time separates time on the route from time at the warehouse. Start **Post-trip inspection** separately when you are ready. The inspection history shows the last stop, warehouse return and inspection times.
 
 ## Route Loading
+
+![Delivery loading with reference and packing photos](images/route-loading.png)
 
 Open **Route Loading** on Home to preview the next warehouse route, including Pickup and Delivery stops. Select **Start loading** to see only the Delivery orders assigned to the warehouse load. Open **Broker photos** for reference images in either view. **Packing photos** shows the packaged cargo.
 
@@ -86,6 +98,8 @@ Scan each place as it goes onto the vehicle or enter its **PlaceID** and select 
 Select **Complete loading** when every planned place is loaded. The completed load shows the confirmed places and completion time.
 
 ## Sync saved changes
+
+If only part of the queue is visible, select **Show all … items**. Keep unsynced data on this device; do not reset or clear the browser to remove a pending status. For a persistent Conflict/Rejected result, contact the operational lead; the prototype does not establish a production conflict policy.
 
 1. Continue working if the connection drops. Saved changes remain in this browser, and the status at the top of Home shows how many are pending.
 2. When the connection returns, open **More → Sync now**. Expand **Queue details** to see each record and its status. The queue includes handoff and stop results, packing photos, inspections, completed loads and warehouse returns.
@@ -105,6 +119,8 @@ The route-completion scenario asks you to finish another active vehicle cycle be
 
 ## Tasks and Order details
 
+![Order details with Product List, requirements and reference photos](images/order-details.png)
+
 In **Order details**, check **Product List** for the items and their quantities. **Places** shows the number of recorded cargo places. **Requirements** shows instructions, COI and the broker comment when available. **Copy summary** includes the transport instructions.
 
 Open a thumbnail in **Reference photos** to inspect the image. This gallery contains photos supplied with the order. Photos captured by the crew are in the Pickup and Delivery flows. To see the update, open order **#11098765** and select **Refresh order**. A second photo appears and remains available when the order is reopened. The prototype uses local order snapshots for this scenario. All prototype orders have reference photos, including the next-day route. Orders without their own set use the existing table and chair images as illustrations.
@@ -114,11 +130,13 @@ Open a thumbnail in **Reference photos** to inspect the image. This gallery cont
 1. After **Vehicle cleared**, select **Load today’s route** on Home if Today's stops are not shown. This loads a local fixture; it does not connect to Spoke.
 2. Open **Tasks**. Search by Order ID or title, or choose All, Pickup or Delivery.
 3. Select a stop to review its order, open **Order details**, send an SMS or use **Navigate**. Select **Start Pickup** or **Start Delivery** when work begins at the stop.
-4. Confirm the handoff through Order eBOL. When work at that location is finished, select **Complete stop**. Until then, other stops can be viewed and **Return to active stop** opens the one in progress.
+4. Confirm the handoff through Order eBOL. When work at that location is finished, select **Complete stop**. Until then, starting another stop is blocked. Other stops can be viewed, and **Return to active stop** opens the one in progress.
 
 If a handoff cannot go ahead, select **Fail stop** before confirming the handoff, enter a reason and select **Confirm failure**. The stop appears as **Failed** in Home and Tasks. Use **Back to Tasks** to move on. To try again, reopen the failed stop and select **Undo**, then start the stop when you are ready. Any other stop already in progress must be resolved first.
 
 Home and Tasks display **In progress** and **Completed** for route stops. The prototype saves start and completion times locally. Handoff confirmation and stop completion are separate actions.
+
+![Signed Pickup awaiting Complete stop](images/stop-progress.png)
 
 If Delivery requires a detour through Pickup review, finish that confirmation and return to Delivery. Delivery signing keeps the active stop association, and **Complete stop** remains available after signing. A saved Delivery without a stop association can also be completed when it was signed after this visit started and the route has a single Delivery stop for that order.
 
@@ -178,15 +196,16 @@ On Home, departure actions remain blocked before Pre-trip clearance or after Pos
 6. Open **Delivery review**. Check the evidence, exceptions and driver name shown from your account. Choose one contact confirmation method.
    - **Sign on device** — enter the contact name and obtain the contact signature;
    - **SMS code** — select **Send verification code**, ask the recipient for the code sent to the registered masked number, then select **Verify recipient**. In the prototype every six-digit code succeeds except `111111`; three invalid attempts lock verification;
-7. For SMS code, the signing action remains disabled until **Recipient verified** appears. For Offline, expired-code or delivery-error states, use the offered retry. If verification is locked, contact dispatch and do not choose a bypass method without approval.
+7. For SMS code, the signing action remains disabled until **Recipient verified** appears. For Offline, expired-code or delivery-error states, use the offered retry. If verification is locked, do not claim it as verified. If cargo was handed over, use the documented Unable to get contact confirmation path with a reason.
 8. Select **Continue to signing** or **Continue to driver signature**. Obtain the required signatures and select **Complete Order eBOL**.
-9. Open **View POD**. With SMS code, POD records OTP verification, the recipient name and only the last four phone digits; it does not store the code.
+9. At an assigned stop, select **Complete stop** when work at the address is finished. Check **Stop completed** before starting the next stop.
+10. Open **View POD**. With SMS code, POD records OTP verification, the recipient name and only the last four phone digits; it does not store the code.
 
 **Result:** Step 5 saves Delivery evidence. The Order eBOL is completed at step 8. Its POD is a view of that completed document, not a third document. [Delivery source](../../wireframe/src/screens/DropoffVerifyScreen.tsx), [Delivery review](../../wireframe/src/screens/DeliveryEbolScreen.tsx).
 
 ## Handoff without contact confirmation
 
-If the cargo was handed over but the contact could not sign or verify by SMS, select **Unable to get contact confirmation** in Pickup or Delivery review. Enter the reason and continue to the driver signature. For a route stop, select **Complete stop** after signing. The eBOL and POD show **Contact confirmation pending** and the reason. Dispatch can find the order, document and contacts in **Tasks → Contact follow-up**. If the cargo was not handed over, use **Fail stop**.
+For original Pickup and Delivery (not Supplemental), if the cargo was handed over but the contact could not sign or verify by SMS, select **Unable to get contact confirmation** in Pickup or Delivery review. Enter the reason and continue to the driver signature. For a route stop, select **Complete stop** after signing. The eBOL and POD show **Contact confirmation pending** and the reason. Dispatch can find the order, document and contacts in **Tasks → Contact follow-up**. If the cargo was not handed over, use **Fail stop**.
 
 ## Comments during signing
 
@@ -221,11 +240,15 @@ In the current wireframe, SMS and call states/history are local demonstrations; 
 
 ## Cargo, Scan and labels
 
+GPS uses test coordinates in this prototype and does not request device permission. **Location confirmed** does not prove your actual location. For a foreign code, check the label and active order; verification does not switch orders or block signing. A warning is not a confirmed cargo match.
+
 ![Scan screen](images/scan.png)
 
 A **dimension group** records quantity and shared dimensions/weight; the app preserves a distinct **PlaceID** for each physical place. **More → Cargo places** supports search by PlaceID, Order or location and opens a place record with label, status, location and short event history. Place labels are available after saving a Pickup. Reprint uses the same PlaceID in the wireframe.
 
 To look up cargo, open **Scan**. Use **Scan label** if the simulated scanner is available, or **Enter code manually**, enter a PlaceID or Order ID and select **Find**. A found place can be opened; an Order ID opens all known places for that order. A repeated PlaceID in the same visit shows **Already scanned this visit**. An unknown code shows **Code not found** and creates nothing. The main Scan tab is lookup only; to load or receive cargo, use the input on the Interstate Loading or Unloading screen. New labels encode the PlaceID as a QR code. Use the printed PlaceID for manual entry or paste a supported cargo QR URL from a scanner. [Scan source](../../wireframe/src/screens/ScanScreen.tsx).
+
+![QR place label preview and print controls](images/labels.png)
 
 ## Photos
 
@@ -253,6 +276,7 @@ The active prototype has a local Trip and receiving simulation. It does not demo
 
 | Message or state | What to do |
 | --- | --- |
+| Signed handoff linked to another stop or an earlier visit | Reopen the active stop from Tasks and check its order. A signature explicitly associated with another stop or visit cannot complete this stop. Contact the person responsible for the route if the mismatch remains. |
 | Draft is saving / save error | Wait or keep the screen open, free browser storage if needed and retry. Do not sign from an unsaved draft. |
 | Order data or measurements incomplete | Open Order details or add a reason for unknown measurement; return to the operation. |
 | Order not found at Delivery | Check the number and that Pickup was recorded in this browser state. |
@@ -260,9 +284,12 @@ The active prototype has a local Trip and receiving simulation. It does not demo
 | Review required | Return to the relevant review screen; direct signing links do not bypass review. |
 | Pre-trip inspection required | Open the Home card and record the odometer, 13 photos and driver attestation before loading the route. |
 | Camera unavailable during Pre-trip | Restore camera availability; gallery upload cannot replace a required inspection photo. |
+| Vehicle or equipment problem | Contact the vehicle lead/dispatch outside the app and agree next steps. The new inspection has no Pass/Issue or self-service override. Do not mark missing photos as captured; clearance after repair or a vehicle change still requires a decision. |
+| No Pickup or Delivery photos | Both current forms require a photo. Keep the draft and tell the manager what is missing and why; do not add a fictitious image. Release 1 rule BD-09 allows an explanation, but that no-photo override is not implemented in this prototype. |
+| Missing contact signature | Only if cargo was handed over: **Unable to get contact confirmation → Reason (required) → Continue to driver signature**, then driver signature and Complete stop. This applies to original Pickup/Delivery, not Supplemental; the driver signature remains mandatory. |
 | Code not recognized | Recheck the six digits and retry. In the prototype `111111` is always invalid; after three failures contact dispatch. |
 | Code expired / SMS could not be delivered | Send a new code or retry SMS. Check connectivity; the registered contact number cannot be edited on Pickup or Delivery review. |
-| Verification locked | Do not bypass OTP with another method unless dispatch/supervisor approves it. |
+| Verification locked | Do not claim a failed OTP as verified. If cargo was handed over and contact confirmation is unavailable, use the documented **Unable to get contact confirmation** path with a reason; if cargo was not handed over, use Fail stop. |
 | Camera/scanner/printer unavailable | Use the available manual PlaceID path or continue where the UI offers it. Print and scan hardware are not connected. |
 | Scan code unknown or duplicate | Recheck the label/PlaceID. Lookup does not create cargo or record a movement. |
 | Missing place at unloading | Review the manifest, continue receiving if appropriate, or explicitly confirm the discrepancy before closing. |

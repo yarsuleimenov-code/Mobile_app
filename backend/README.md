@@ -2,6 +2,8 @@
 
 Minimal NestJS vertical slice for `POST /api/cargo-places`.
 
+Reproducible Release 1 package: [handoff 1.1](../developer-handoff/README.md#запуск-backend-poc). The web prototype does not call this POC. `.env` is not loaded by the application: export variables in the shell. `GET /api/health` is process health only, not a database readiness check. PostgreSQL integration tests drop the `zaberman` schema in a disposable `_test` database before and after execution; unit-only runs without `DATABASE_URL` report that test as skipped.
+
 ## Ready result
 
 - validates UUIDv7 identifiers and explicit measurement quality;

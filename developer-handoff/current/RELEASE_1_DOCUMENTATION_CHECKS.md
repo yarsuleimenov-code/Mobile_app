@@ -20,7 +20,7 @@
 | [ТЗ](../requirements/TECHNICAL_SPECIFICATION.md), [NFR](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), [Workflows](../requirements/WORKFLOWS_AND_USE_CASES.md), [RTM](../requirements/REQUIREMENTS_TRACEABILITY.md) | Target правила/AC/статусы/источники и scope синхронизированы |
 | [Business questions](../requirements/BUSINESS_DECISIONS_REQUIRED.md), [OQ review](../requirements/OPEN_QUESTIONS_REVIEW.md), [Gap Analysis](../requirements/REQUIREMENTS_GAP_ANALYSIS.md) | Первоначальный анализ отделён от актуальных ответов/остатков |
 | [Baseline](../PROJECT_BASELINE.md), [Decision Log](../decisions/DECISION_LOG.md) | AS-IS сохранён, target уточнения и R1-001–015 с источниками добавлены |
-| [Index](../README.md), [Handoff](DOCUMENTATION_HANDOFF.md) | Точки входа и статус трёх пакетов обновлены |
+| [Index](../../docs/README.md), [Handoff](DOCUMENTATION_HANDOFF.md) | Точки входа и статус трёх пакетов обновлены |
 | Этот документ — новый | Свежие результаты и границы проверки |
 
 Предсуществовавшие изменения предыдущих этапов не относятся к этой итерации. Удалений/архивирования не выполнялось. Исходный опросник сохранён для истории; текущие ответы — Release 1 decisions.

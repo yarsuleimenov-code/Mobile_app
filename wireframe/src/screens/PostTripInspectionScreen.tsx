@@ -1,5 +1,4 @@
 import { AlertTriangle, Check } from 'lucide-react'
-import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CargoFlowHeader } from '../cargo-components'
 import { useCargo } from '../cargoStore'
@@ -21,9 +20,6 @@ export function PostTripInspectionScreen() {
   const routeCompletion = post.routeCompletion ?? (!archived ? completedRoute : undefined)
   const blocked = isSpokeRouteLoading || Boolean(spokeRoute && !completedRoute)
   const { startPostTrip } = store
-  useEffect(() => {
-    if (!params.has('cycle') && cycle.inspection.completedAt && !blocked && !post.startedAt && !post.completedAt) startPostTrip()
-  }, [params, cycle.inspection.completedAt, blocked, post.startedAt, post.completedAt, startPostTrip])
   const header = <CargoFlowHeader title="Post-trip inspection" subtitle={cycle.vehicle} />
 
   if ((params.has('cycle') && !archived) || !cycle.inspection.completedAt) return <div className="cargo-flow pretrip-flow">{header}
@@ -76,6 +72,16 @@ export function PostTripInspectionScreen() {
       {recordedChecks.length ? <div className="pretrip-checklist">{recordedChecks.map((item) => <section key={item.id} className={post.answers[item.id] === 'issue' ? 'has-issue' : 'has-passed'}><div><strong>{item.label}</strong><small>{post.answers[item.id] === 'issue' ? post.issues[item.id]?.trim() || 'Issue reported' : 'Pass'}</small></div></section>)}</div> : null}
       <InspectionPhotoRecord photos={post.photos} />
       <p className="posttrip-record-note">Driver confirmed the record is accurate. This completed record is read-only.</p>
+      <Link className="ebol-secondary" to="/">Back to Home</Link>
+    </main>
+  </div>
+
+  if (!post.startedAt) return <div className="cargo-flow pretrip-flow">{header}
+    <main className="pretrip-body">
+      <h1>Ready to start Post-trip?</h1>
+      <p>{spokeRoute ? 'Your warehouse return is recorded. Start the inspection when you are ready.' : 'Start after vehicle use. If there is no route today, this ends route preparation for this vehicle cycle.'}</p>
+      {store.saveError ? <p className="ebol-storage-warning" role="alert">Inspection could not be saved. Check device storage and retry.</p> : null}
+      <button type="button" className="cargo-primary" onClick={startPostTrip}>{spokeRoute ? 'Start Post-trip' : 'End vehicle use & start Post-trip'}</button>
       <Link className="ebol-secondary" to="/">Back to Home</Link>
     </main>
   </div>

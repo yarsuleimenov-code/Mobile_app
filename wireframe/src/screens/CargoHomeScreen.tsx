@@ -97,7 +97,7 @@ export function CargoHomeScreen() {
           <div><p>{postTrip.completedAt ? 'VEHICLE CYCLE COMPLETED' : 'AFTER VEHICLE USE'}</p><h2 id="posttrip-home-title">Post-trip inspection</h2>
             <small>{postTrip.completedAt ? Object.values(postTrip.answers).includes('issue') ? 'Completed — issues reported · Needs attention' : 'Completed · Vehicle condition recorded' : waitingForRouteClose ? 'Complete the route on return to the warehouse first.' : `Van 08 · Odometer and ${preTripPhotos.length} required photos`}</small></div>
           <button type="button" disabled={waitingForRouteClose || isSpokeRouteLoading} onClick={() => navigate('/post-trip-inspection')}>
-            {postTrip.completedAt ? 'View' : postTrip.startedAt || postTrip.photos.length || postTrip.odometer !== undefined ? 'Continue' : 'Start'} <ChevronRight size={17} />
+            {postTrip.completedAt ? 'View' : postTrip.startedAt || postTrip.photos.length || postTrip.odometer !== undefined ? 'Continue' : 'Open'} <ChevronRight size={17} />
           </button>
         </section> : null}
         {postTrip.completedAt ? <button type="button" className="ebol-secondary" onClick={() => void resetSpokeRoute(true)}>Start next vehicle cycle</button> : null}

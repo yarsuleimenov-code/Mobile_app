@@ -2,6 +2,8 @@
 
 **Draft 0.2, 2026-10-16.** План зависимостей после анализа требований и [архитектурного draft](../architecture/SYSTEM_ARCHITECTURE_AND_INTEGRATIONS.md). Не календарный roadmap, обязательство по срокам/бюджету или разрешение менять код в текущей задаче. Scope — [согласованные BD](RELEASE_1_DECISIONS.md); персональные исполнители/трудоёмкость не назначены.
 
+Для пакета 1.1 актуальны [полный цикл и первые задачи Сергея](RELEASE_1_WORKFLOW_AND_QUESTIONS.md#первые-задачи-сергея-по-зависимостям): Route Loading → Pre-trip → маршрут/Pickup/Delivery → отдельный возврат → Post-trip → server sync. DP-01–10 ниже сохраняют зависимости; единый срез воспроизводится по README комплекта.
+
 Рекомендуется вертикальный core flow: маршрут → Pickup → evidence → подписанная версия/PDF → Dropoff/POD → подтверждённая синхронизация. Interstate и отложенные интеграции не становятся зависимостью ядра.
 
 Входит в [пакет ТЗ v1.0](../DEVELOPMENT_HANDOFF.md). Строки этапов фиксируют зависимости и роли; пошаговая таблица ниже — конкретные действия и ожидаемые результаты. Правила FR/AC не дублируются и берутся из ТЗ/RTM.
@@ -57,7 +59,7 @@ flowchart LR
 | Security/ops | Unauthorized denial, registered full access, file access, no client credentials, metadata+files restore, logs без OTP/secrets. NFR-009–017/019 |
 | Hardware/channels | Capture/scan/print/reconnect на выбранном iPhone/iPad/printer; real OTP/receipt. Только по включённому scope. NFR-014; FR-018/026/031/032/044 |
 
-Текущие 155 unit tests — reference regression, не эти production test runs. QA связывает каждый включённый AC с case/environment/version/result. Deferred/Conditional scope не получает PASS без проверки. Неуточнённые детали остаются помеченными в ТЗ; их согласование и проверка производятся командой в ходе разработки, а не требуют предварительного тестирования API автором ТЗ.
+Количество и результаты свежих проверок фиксируются в [отчёте пакета 1.1](../current/HANDOFF_VALIDATION_2026_12_02.md); unit tests — reference regression, не production test runs. QA связывает каждый включённый AC с case/environment/version/result. Deferred/Conditional scope не получает PASS без проверки. Неуточнённые детали остаются помеченными в ТЗ; их согласование и проверка производятся командой в ходе разработки, а не требуют предварительного тестирования API автором ТЗ.
 
 ## Поздние этапы
 

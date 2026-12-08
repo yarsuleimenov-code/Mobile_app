@@ -2,7 +2,7 @@
 
 > **Актуализация 2026-10-16 после согласования.** Согласованная основа Release 1 внесена в требования. Первоначальные 24 gaps ниже — evidence аудита, их текущий disposition указан далее; наличие исходной строки не означает прежнюю блокировку. Core architecture может разрабатываться. Финальная приёмка ТЗ/релиза зависит от RQ и контрактных/эксплуатационных gates.
 
-Draft 1.0, 2026-10-16. Цель: подготовить требования для аналитика, Product, разработки и QA. Основание — утверждённый прототип и [baseline](../PROJECT_BASELINE.md), [решения](../decisions/DECISION_LOG.md), [аудит](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/current/REPOSITORY_AUDIT.md), [инвентарь](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/current/REPOSITORY_INVENTORY.md), [handoff](../current/DOCUMENTATION_HANDOFF.md), повторное чтение active router/domain/screens/stores и текущего OpenAPI POC.
+Draft 1.0, 2026-10-16. Цель: подготовить требования для аналитика, Product, разработки и QA. Основание — утверждённый прототип и [baseline](../PROJECT_BASELINE.md), [решения](../decisions/DECISION_LOG.md), [аудит](../../docs/current/REPOSITORY_AUDIT.md), [инвентарь](../../docs/current/REPOSITORY_INVENTORY.md), [handoff](../current/DOCUMENTATION_HANDOFF.md), повторное чтение active router/domain/screens/stores и текущего OpenAPI POC.
 
 ## Первоначальный вывод о готовности (до ответов BD)
 
@@ -83,7 +83,7 @@ Draft 1.0, 2026-10-16. Цель: подготовить требования д�
 
 ## Граница требований и архитектуры
 
-В ТЗ фиксируются пользовательский результат, invariants, данные и условия приёмки. Не выбраны физическая БД, framework, sync implementation, provider, endpoint payload или rollout roadmap. Существующий [OpenAPI](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) рассматривается как контракт отдельного POC, не API всей системы. POC уже содержит validation/idempotency/permission checks, но `security: []` и DEV identity нельзя считать production auth.
+В ТЗ фиксируются пользовательский результат, invariants, данные и условия приёмки. Не выбраны физическая БД, framework, sync implementation, provider, endpoint payload или rollout roadmap. Существующий [OpenAPI](../../backend/openapi.yaml) рассматривается как контракт отдельного POC, не API всей системы. POC уже содержит validation/idempotency/permission checks, но `security: []` и DEV identity нельзя считать production auth.
 
 Подтверждённые правила: раздельные Pickup/Dropoff, immutable подписанные версии, Supplemental, отдельный Interstate BOL, Order-owned movement_type и ownership PD-014. Неясные production детали не отменяют эти правила. В [ТЗ](TECHNICAL_SPECIFICATION.md) указан статус каждого FR; в [NFR](NON_FUNCTIONAL_REQUIREMENTS.md) — статус и предлагаемые, но не утверждённые качественные/численные критерии. AC в Draft становятся release gates только после согласования scope и затронутых OQ.
 

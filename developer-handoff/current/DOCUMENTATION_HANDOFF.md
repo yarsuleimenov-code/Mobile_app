@@ -16,7 +16,7 @@ A: [ТЗ Draft 1.2](../requirements/TECHNICAL_SPECIFICATION.md) — 70 FR/NFR, 1
 |---|---|---|---|
 | A: `docs/requirements/TECHNICAL_SPECIFICATION.md` | Scope/actors, FR, workflows, business rules, validation, offline matrix, errors, acceptance criteria; отдельные IDs требований | [Baseline](../PROJECT_BASELINE.md), user guide, decision log, active screens/domain/tests | OQ-01–09, 11–12: production scope и политики |
 | B: `docs/architecture/SYSTEM_ARCHITECTURE_AND_INTEGRATIONS.md` | Components/boundaries, data flow, сущности, SoR/field ownership, API, sync/conflicts, offline/online, external dependencies, NFR/security | Baseline, Stage 0, POC OpenAPI/SQL, старые design references | OQ-02–03, 05–11, 13: выбор технологий/контрактов; не считать старые рекомендации окончательными |
-| C: `docs/requirements/DEVELOPMENT_PLAN.md` | Этапы/модули, dependencies, backend/mobile/integrations/infrastructure/QA/rollout, критерии входа/выхода, ответственность | Утверждённые A/B и [аудит](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/current/REPOSITORY_AUDIT.md) | OQ-10, 14–15: runtime POC gate, передача evidence, оценки и ресурсы |
+| C: `docs/requirements/DEVELOPMENT_PLAN.md` | Этапы/модули, dependencies, backend/mobile/integrations/infrastructure/QA/rollout, критерии входа/выхода, ответственность | Утверждённые A/B и [аудит](../../docs/current/REPOSITORY_AUDIT.md) | OQ-10, 14–15: runtime POC gate, передача evidence, оценки и ресурсы |
 
 Изначально пути были рекомендацией; после поручения owner пакеты A/B/C созданы как draft. При необходимости большие матрицы выделяются после появления содержания. Старые demo-этапы 1–7 не переносить в Development Plan как план production-разработки.
 
@@ -34,7 +34,7 @@ A: [ТЗ Draft 1.2](../requirements/TECHNICAL_SPECIFICATION.md) — 70 FR/NFR, 1
 | Inspections/contacts/communications | inspection domains/store, `teamContactsDomain`, `orderRequirements`, `communicationDomain/Store` | Feature records в system-report |
 | API/data POC | `backend/openapi.yaml`, `backend/src/cargo/`, две SQL migrations | Backend/DB README и Stage 1; runtime не подтверждён |
 
-`screens/` в таблице опущен для краткости имён экранов. Полный состав — [inventory](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/current/REPOSITORY_INVENTORY.md).
+`screens/` в таблице опущен для краткости имён экранов. Полный состав — [inventory](../../docs/current/REPOSITORY_INVENTORY.md).
 
 ## Задачи команды при реализации и приёмке
 
@@ -46,4 +46,4 @@ A: [ТЗ Draft 1.2](../requirements/TECHNICAL_SPECIFICATION.md) — 70 FR/NFR, 1
 - Передать локальный legacy audit/DOCX по решению OQ-14; clean clone их не содержит. Не включать пользовательские данные, credentials или внутренние Open Questions в public help site автоматически.
 - Сохранить UI-reference без перепроектирования. Любое предложенное отличие вынести в decision/change request с подтверждением owner.
 
-Проверки текущего состояния и их ограничения находятся в [REPOSITORY_AUDIT.md](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/current/REPOSITORY_AUDIT.md), неизвестные решения — в baseline. Следующему этапу потребуется уточнение внешних контрактов и бизнес-решений, а не повторный поиск назначения локальных файлов.
+Проверки текущего состояния и их ограничения находятся в [REPOSITORY_AUDIT.md](../../docs/current/REPOSITORY_AUDIT.md), неизвестные решения — в baseline. Следующему этапу потребуется уточнение внешних контрактов и бизнес-решений, а не повторный поиск назначения локальных файлов.

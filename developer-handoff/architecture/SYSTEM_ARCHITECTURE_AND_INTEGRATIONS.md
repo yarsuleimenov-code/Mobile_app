@@ -4,9 +4,22 @@
 
 **Draft 0.1, 2026-10-16.** Для Product, mobile/backend leads, integration owners и QA. Это рекомендуемая логическая архитектура на согласованной бизнес-основе. Стек, deployment, физическая БД и полные API-контракты ещё не утверждены. Код не меняется.
 
-Источники: [согласованные BD и scope](../requirements/RELEASE_1_DECISIONS.md), [ТЗ](../requirements/TECHNICAL_SPECIFICATION.md), [NFR](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), [baseline AS-IS](../PROJECT_BASELINE.md), [Stage 0](../references/STAGE_0_PRODUCT_DECISIONS.md), [POC OpenAPI](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml). Старый [architecture reference](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/system-report/ARCHITECTURE.md) не является выбранной production реализацией.
+Источники: [согласованные BD и scope](../requirements/RELEASE_1_DECISIONS.md), [ТЗ](../requirements/TECHNICAL_SPECIFICATION.md), [NFR](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), [baseline AS-IS](../PROJECT_BASELINE.md), [Stage 0](../references/STAGE_0_PRODUCT_DECISIONS.md), [POC OpenAPI](../../backend/openapi.yaml). Старый [architecture reference](../../docs/system-report/ARCHITECTURE.md) не является выбранной production реализацией.
 
 ## Рекомендуемое решение
+
+### Два состояния на 2026-12-02
+
+| Область | Работающий web-прототип и отдельный POC сегодня | Требование Release 1 |
+|---|---|---|
+| Клиент | React/Vite, HashRouter, fixtures и localStorage. John Doe — константа; нет native client/registration | Mobile client с проверенной сессией, принятыми экранами, durable local metadata/files/outbox. iPhone/iPad подтверждены; полный Android — Q-ANDROID |
+| Плановые данные | Сегодняшний маршрут, завтрашняя выгрузка, контакты/COI/Reference photos и машины тестовые; Refresh order локальный | Backend adapter получает подготовленные маршруты из Spoke API. Masters прочих Order/Vehicle/photo полей, IDs/timezones/update/cancel и состав складской загрузки — Q-API/Q-ID |
+| Операционные факты | Draft, stop progress, подписи-маркеры, packing, осмотры, загрузка и возврат сохраняются на устройстве; Sync now применяет заданный outcome без HTTP | Сервер подтверждает валидный context/revision/commandId/actor и устойчиво записывает facts. Local saved, server accepted, asset uploaded и PDF ready различаются. Данные переживают restart; retry не создаёт второй факт |
+| Документы/файлы | Фото-примеры и метаданные, осмотры-фотоотметки; PDF/email/OTP/print в основном локальные outcomes, Interstate BOL — browser print | Реальные photo/signature assets и immutable versioned PDF в центральном контуре. Выдача PDF и доставка каналом — отдельные результаты. Retention/backup/file limits — Q-STORAGE; signing freeze/correction — RQ-01/02 |
+| Сервер | NestJS POST /api/cargo-places с PostgreSQL transaction/events/outbox; DEV identity, не подключён к UI. DDL не доказывает развёрнутую БД | Авторитетная boundary для identity, проверок, версий, idempotency, sync acknowledgement, документов и интеграций. Секреты и DB credentials остаются на сервере; reuse POC после review, без переноса сложного branch RBAC вопреки BD-06 |
+| Устройства/каналы | QR содержит читаемый PlaceID; scanner/camera/roll printer не подключены, GPS синтетический. Messages/Calls локальные | Реальные decoder/permissions/print и включённые SMS/OTP/email через отдельный модуль Twilio. Calls и общая barcode-интеграция отложены. Advisory/hard block и параметры GPS — Q-QR |
+
+Граница ответственности: mobile фиксирует доступную работу и показывает неподтверждённые состояния; сервер принимает/отклоняет команды и выдаёт устойчивый результат, не доверяя client role/fixture success. Возврат на склад, начало и конец Post-trip — отдельные факты с occurredAt и receivedAt. HTTP endpoints ниже не изобретаются: QRY/CMD в SA-0.1 — семантические контракты. [Полный цикл и вопросы реализации](../requirements/RELEASE_1_WORKFLOW_AND_QUESTIONS.md) задают приоритет для пакета 1.1; физический стек/deployment остаются открытыми.
 
 Дополнение COM-001 от 2026-10-27: [локальная история Calls](../system-analysis/CALLS_BEHAVIOR_AND_DATA.md) использует существующий communications store и localStorage, без нового backend-модуля или provider integration. Inbox/CallStatus/seen не являются подтверждением фактического звонка и не входят в operational sync. R1-013/OQ-11 сохраняются; архитектура телефонии этим изменением не выбирается.
 
@@ -139,8 +152,8 @@ Audit различает автора факта и диспетчера, occurr
 
 ## Применимость кода и gates
 
-- [Router](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/App.tsx), [Spoke types](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/spokeDomain.ts), [evidence sync](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/useEvidenceSync.ts) — reference. Sync сейчас использует задержку и заданный outcome, не transport.
-- [Create CargoPlace service](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/src/cargo/create-cargo-place.service.ts) / POC OpenAPI — узкий command slice. До reuse проверить migrations, permissions/idempotency/concurrency/runtime SQL на disposable test DB, заменить DEV identity выбранной production проверкой.
+- [Router](../../wireframe/src/App.tsx), [Spoke types](../../wireframe/src/spokeDomain.ts), [evidence sync](../../wireframe/src/useEvidenceSync.ts) — reference. Sync сейчас использует задержку и заданный outcome, не transport.
+- [Create CargoPlace service](../../backend/src/cargo/create-cargo-place.service.ts) / POC OpenAPI — узкий command slice. До reuse проверить migrations, permissions/idempotency/concurrency/runtime SQL на disposable test DB, заменить DEV identity выбранной production проверкой.
 - Принятые target validation/permissions отличаются от локальных gates прототипа; это зарегистрировано, не скрытая реализация.
 
 | Gate | Готово | Остаток / участники |

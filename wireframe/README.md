@@ -2,7 +2,7 @@
 
 Этикетки прототипа используют QR с исходным PlaceID. При создании набора в Label preview фиксируется геопозиция. В Check label проверяются связь кода с открытым заказом и местоположение относительно нужной точки. Результаты хранятся локально. Для GPS используется один успешный сценарий с тестовыми координатами. Подписание eBOL и Complete stop работают независимо от этих проверок. [Изменение HOV-001](../docs/requirements/QR_LOCATION_VERIFICATION_INCREMENT_2026_11_03.md).
 
-Текущее состояние на 2026-11-06 — [Pickup и Delivery — шаги 1–7](../docs/requirements/PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md).
+Текущий пакет 1.1 от 2026-12-02: [Pickup/Delivery — шаги 1–13](../docs/requirements/PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md) и явное начало Post-trip; [цикл и вопросы реализации](../docs/requirements/RELEASE_1_WORKFLOW_AND_QUESTIONS.md).
 
 Интерактивный mobile-first прототип фиксации груза бригадой при Pickup и Delivery. Маршрут на день остаётся в Spoke и не дублируется в Zaberman.
 
@@ -16,12 +16,14 @@
 
 ## Запуск
 
+Для передачи Сергею использовать [единый пакет 1.1](../developer-handoff/README.md), включающий локальные уточнения поверх базового Git-коммита. Открытие Post-trip больше не начинает осмотр: явное подтверждение сохраняет startedAt; просмотр/Back не блокирует импорт маршрута. [Проверка](../docs/current/HANDOFF_VALIDATION_2026_12_02.md).
+
 ```powershell
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Открыть `http://127.0.0.1:5173/`. Команда `pnpm build` формирует единый Pages artifact: приложение в `dist/` и документацию в `dist/help/`. Проверка состава artifact: `pnpm pages:verify`.
+Открыть `http://127.0.0.1:5173/Mobile_app/` для разработки исходников (base из vite.config.ts). Для проверки приложения вместе со справкой после сборки выполнить `pnpm preview` и открыть `http://127.0.0.1:4173/Mobile_app/`: в dev-режиме `/help` может открывать Home вместо справки. Команда `pnpm build` формирует единый Pages artifact: приложение в `dist/` и документацию в `dist/help/`. Проверка состава artifact: `pnpm pages:verify`.
 
 ### Документация
 

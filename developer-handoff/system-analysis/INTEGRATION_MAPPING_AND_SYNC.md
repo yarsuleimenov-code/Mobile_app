@@ -6,7 +6,7 @@
 
 COM-001 от 2026-10-27: [история Calls и интеграционная граница](CALLS_BEHAVIOR_AND_DATA.md). CustomerCall сохраняется локально и не проходит operational sync queue/MAP ниже. Provider events, webhook/push, delivery и cross-device seen не реализованы; дополнительного контракта телефонии это изменение не утверждает. Отдельные CALL-TC-01–12 не перенумеровывают исходные TC-01–28.
 
-Колонка «внешний атрибут» намеренно не содержит выдуманных JSON paths. Известно только, что маршрут поступает из Spoke API. Имена `SpokeRoute/SpokeTask` — [локальные fixture types](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/spokeDomain.ts), не официальный vendor schema. Team заполняет реальный mapping по мере разработки adapter; внутренние contracts можно разрабатывать независимо.
+Колонка «внешний атрибут» намеренно не содержит выдуманных JSON paths. Известно только, что маршрут поступает из Spoke API. Имена `SpokeRoute/SpokeTask` — [локальные fixture types](../../wireframe/src/spokeDomain.ts), не официальный vendor schema. Team заполняет реальный mapping по мере разработки adapter; внутренние contracts можно разрабатывать независимо.
 
 | ID / внутреннее поле T | Semantic source / writer | Внешний атрибут / что проверить командой | Missing/stale behavior / граница |
 |---|---|---|---|
@@ -117,7 +117,7 @@ Atomic domain boundary T: accepted handoff/snapshot/confirmation references + co
 | ID / связь | Given | When | Then / ожидаемое доказательство |
 |---|---|---|---|
 | TC-01 / FR-004-AC1, BD-11 | Pre текущего cycle не passed | Пользователь запрашивает новый route import | Import не проходит; Tasks/manual и прочие доступные функции не получают нового глобального gate |
-| TC-02 / FR-009-AC1/2, FR-010-AC2 | Все 8 Pass, 5 ракурсов, attestation; затем новый cycle | Завершить Pre; после Post начать новый cycle | Первый cycle passed/import допустим, новый снова требует Pre. Один Issue не passed; recovery ветка RQ-04 отдельно |
+| TC-02 / FR-009-AC1/2, FR-010-AC1/2 | 13 фото, начальный одометр и attestation текущего cycle | Завершить Pre; открыть Post и вернуться без старта; после реального Post начать новый cycle | Pre открывает import; просмотр Post не меняет startedAt/очередь и допуск. Явный старт Post после возврата, конечный одометр/13 фото/attestation сохраняют отдельные времена; новый cycle снова требует Pre. Fleet recovery RQ-04 отдельно |
 | TC-03 / FR-004, FR-050-AC2 | Есть cached route и активный draft | Получить timeout/malformed import либо повтор того же snapshot | Старый cache/draft не стираются; повтор snapshot не создаёт новые stops. Успешный пустой route отличим от failure |
 | TC-04 / FR-002-AC1, FR-020-AC1/2 | Два stops содержат один Order reference; manual поиск ambiguous | Открыть выбранный stop, затем manual lookup | Контекст выбранного stop сохраняется; ambiguous не выбирает первый Order и не создаёт новый master |
 | TC-05 / FR-014-AC1, FR-021-AC1 | Ноль cargo фото | Сохранить reason менеджера «какие фото отсутствуют и почему» и продолжить; повторить без reason | С reason review возможен, без него блокировка; нет fake photo asset и hard photo minimum |

@@ -1,10 +1,12 @@
 # Project baseline
 
-Исходный срез принят **2026-10-16**. Текущее состояние обновлено **2026-11-06**. Пользователи документа: аналитик, Product, разработчики и QA. Назначение: однозначно определить исходную базу для подготовки ТЗ, архитектуры и плана разработки без изменения продукта.
+Исходный срез принят **2026-10-16**. Текущее состояние обновлено **2026-12-02**. Пользователи документа: аналитик, Product, разработчики и QA. Назначение: однозначно определить исходную базу для подготовки ТЗ, архитектуры и плана разработки без изменения продукта.
+
+Актуализация пакета **1.1 · 2026-12-02**: [действующий цикл/вопросы](requirements/RELEASE_1_WORKFLOW_AND_QUESTIONS.md), FR-009/010/017/022, отдельные QR/GPS и явное начало Post-trip. 3f5b37d — базовый commit; локальный increment и текущая документация входят в полный срез по [README передачи](README.md). Android целиком не подтверждён.
 
 ## Project status
 
-**Prototype approved by CEO.** Историческая приёмка исходного среза зафиксирована owner 2026-10-16. Текущее состояние Pickup и Delivery описано в [Pickup и Delivery — шаги 1–7](requirements/PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md).
+**Prototype approved by CEO.** Историческая приёмка исходного среза зафиксирована owner 2026-10-16. Текущее состояние Pickup и Delivery описано в [Pickup и Delivery — шаги 1–13](requirements/PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md).
 
 Историческая ревизия исходного среза — `1abe03ce0cd54697dedf713a0657c5f41f69ece3`.
 
@@ -18,17 +20,20 @@ Owner согласовал 12 BD и отложил 3; актуальные от�
 
 ## Current application scope
 
+Актуальный reference прототипа — `3f5b37d`. Срез включает автоподстановку John Doe, три новых сценария Administration, Reference photos всех заказов, заливку статусов карточек и исправление завершения Delivery после Pickup review. Заказы без собственного набора используют иллюстративные фото стола и стула. Правила привязки подписи и проверки совместимости описаны в [дополнении для разработки](requirements/PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md#уточнения-для-реализации-и-qa).
+
 [HOV-001](requirements/QR_LOCATION_VERIFICATION_INCREMENT_2026_11_03.md) актуализирован. Местоположение фиксируется при создании этикеток. Check label проверяет PlaceID и адрес выбранной точки, а результат хранится отдельно от eBOL. Complete stop опирается на подпись с привязкой к визиту. GPS использует один успешный сценарий с тестовыми координатами. В Administration можно выбрать ответ сканера. Источники координат для production открыты.
 
 | Контур | Текущее поведение | Источник |
 |---|---|---|
+| Пользователь приложения | Единый локальный профиль John Doe. More показывает имя, новые подтверждения Pickup/Supplemental/Delivery и осмотры используют его автоматически. Имя водителя в review доступно только для чтения. Ранее подписанные документы и завершённые осмотры сохраняют своих ответственных. | `currentUser`, Pickup/Delivery review/signature screens, `preTripInspectionStore`, `postTripInspectionDomain` |
 | Home / Tasks | Маршрут Spoke из fixtures, поиск и фильтры Pickup/Delivery, черновики, ручные операции и документы. Для назначенных точек видны статусы, Start, Complete stop и возврат к активной точке. | `CargoHomeScreen`, `TasksScreen`, `cargoStore`, `spokeDomain` |
 | Route Loading | Завтрашний рейс склада открывается отдельно от текущего маршрута и осмотров. Доступны фото брокера и упаковки. После старта фиксируется манифест Delivery, каждое место отмечается по PlaceID, завершение доступно после полной загрузки. | `RouteLoadingScreen`, `routeLoadingDomain`, `routeLoadingStore` |
 | Завершение маршрута | После обработки всех точек Home показывает Return to warehouse. Complete route фиксирует время подтверждённого возврата, отдельно от последней точки и Post-trip. | `RouteCompletionCard`, `routeStopProgress` |
 | Осмотры | Pre-trip открывает загрузку маршрута после 13 фото, начального одометра и подтверждения. Post-trip сохраняет те же фото, конечный одометр, ответственного и пробег при наличии обоих показаний. Завершённые пары доступны в истории. | `preTripInspectionDomain`, `postTripInspectionDomain`, `preTripInspectionStore` |
 | Pickup | Сводка заказа, автосохранение, группы замеров, PlaceID, итоги мест, известного веса и объёма, фото и подписи. После подписания Original доступен для чтения. Новые места оформляются через Supplemental. | `PickupCaptureScreen`, `pickupDraftDomain`, `orderEbolDomain` |
 | Delivery | Поиск заказа, сверка Pickup evidence, обычное фото либо фото и описание повреждения, защита от неподписанного Supplemental. После review и подписей завершается eBOL. | `DropoffVerifyScreen`, `DeliveryEbolScreen`, `DeliverySignatureScreen` |
-| Local / Same Day | Pickup и Dropoff — отдельные операции. Local доступен через обычные задачи. Same Day через RouteRun — принятая концепция; отдельного активного flow, автоматической пары и общего completed нет | `App.tsx`, `domain.ts`, [бизнес-обзор](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/mobile-app/ru/business-overview.md) |
+| Local / Same Day | Pickup и Dropoff — отдельные операции. Local доступен через обычные задачи. Same Day через RouteRun — принятая концепция; отдельного активного flow, автоматической пары и общего completed нет | `App.tsx`, `domain.ts`, [бизнес-обзор](../docs/mobile-app/ru/business-overview.md) |
 | Order details | Product List, Requirements, COI при наличии, комментарии брокера, контакты, Reference photos и локальное обновление фото. Сохраняются role-gates, audit, map/copy. | `OrderDetailsScreen`, `orderDetailsDomain`, `orderRequirements`, `teamContactsDomain` |
 | eBOL / POD | Order eBOL на заказ; Pickup/Delivery snapshots, комментарий каждой стороны на её шаге, контакт: device signature или проверенный OTP, водитель: подпись; locked versions и Supplemental. POD — итоговое представление completed eBOL | `orderEbolDomain`, `OrderDocumentHistory`, `OrderDocumentActions` |
 | Документы | Preview/version history, действия Download/Print/Email/Share; необязательная email-копия подписанной версии Pickup. Order-действия моделируют результат, не создают настоящий PDF/отправку | `orderDocumentDomain`, `documentEmailStore` |
@@ -38,9 +43,9 @@ Owner согласовал 12 BD и отложил 3; актуальные от�
 | Cargo / labels / Scan | Проекция отдельного места и событий. QR содержит `ZB-{ORDER}-{NN}`, доступна печать всех, выбранных и отдельных этикеток с историей повторов. Общий Scan — lookup, а Loading/Unloading отмечают места внутри операции; duplicate/unknown и ручной ввод | `cargoDomain`, `cargoPlaceTracking`, `placeLabelsDomain`, `placeScanDomain` |
 | Interstate | Выбор origin/destination и truck → подходящие Pickup records → выбор/ввод PlaceID → review loaded manifest → Create Trip & BOL; отдельные incoming fixtures → receive → review missing → Confirm unloading; поиск/архив BOL | `interstateDomain`, `interstateStore`, активные Interstate screens |
 | Communications | Inbox → Messages / Calls, индикаторы unread/new missed, поиск и Missed, дата маршрута отдельно от звонка, order thread/quick texts/offline queue/retry, Call back и локальная история исходящих, Mute/Speaker. [Инкремент 2026-10-27](requirements/INBOX_CALLS_INCREMENT_2026_10_27.md). Настоящих SMS, звонков и аудио нет | `communicationDomain`, `callDomain`, `communicationStore` |
-| Administration | Роль, филиал, сеть, устройства, outcomes, presets/reset; отдельный служебный маршрут и вход из More | `PrototypeControlsScreen`, AGENTS.md |
+| Administration | Роль, филиал, сеть, устройства, outcomes, presets/reset. Добавлены Complete route & Post-trip, Next-day route loading и Partial sync & retry. Повторное открытие сохраняет прогресс. Завершение рейса защищает другой активный цикл от замены. | `PrototypeControlsScreen`, `demoRehearsal`, AGENTS.md |
 
-Все указанные модули находятся в `wireframe/src/`. Подробные пользовательские правила: [RU guide](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/mobile-app/ru/user-guide.md), [EN guide](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/mobile-app/user-guide.md). Старые `HomeScreen`, `PickupScreen`, `DropoffScreen`, `OperationsScreen`, `SameDayScreen` не подключены к активному router; их наличие не расширяет утверждённый пользовательский сценарий.
+Все указанные модули находятся в `wireframe/src/`. Подробные пользовательские правила: [RU guide](../docs/mobile-app/ru/user-guide.md), [EN guide](../docs/mobile-app/user-guide.md). Старые `HomeScreen`, `PickupScreen`, `DropoffScreen`, `OperationsScreen`, `SameDayScreen` не подключены к активному router; их наличие не расширяет утверждённый пользовательский сценарий.
 
 Объём: Σ(Qty × L × W × H) / 1728, in³ → cu ft; неполные L/W/H исключены из известных итогов и показываются как incomplete. Вес группы с заданным весом места: Qty × weight/place; в legacy fixtures встречается распределение общего веса. Контроль: 3 × 24 × 24 × 36 / 1728 = 36.00 cu ft; 3 × 18 = 54 lb. Источник: `cargoDomain.ts`, `measurementDomain.ts`, `pickupGroups.test.ts`.
 
@@ -48,12 +53,13 @@ Owner согласовал 12 BD и отложил 3; актуальные от�
 
 Синхронизация коммуникаций 2026-11-02: поверх COM-001 (`0c948b4`) принят COM-002 (`a524ea0`) — первый quick text **We'll be there in 20 minutes**. Шаблон подставляется в редактируемый draft; отправка отдельной кнопкой Send. Ключи хранения и интеграционные границы не изменены.
 
-Активные пути ниже указаны после `#` (`HashRouter`). Источник: [App.tsx](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/App.tsx). Нижнее меню: **Home | Tasks | Scan | Inbox | More** (COM-001, 2026-10-27).
+Активные пути ниже указаны после `#` (`HashRouter`). Источник: [App.tsx](../wireframe/src/App.tsx). Нижнее меню: **Home | Tasks | Scan | Inbox | More** (COM-001, 2026-10-27).
 
 | Путь / группа | Экран и переходы |
 |---|---|
 | `/`, `/tasks`, `/scan`, `/more` | Home, Tasks, lookup, дополнительные действия |
 | `/pre-trip-inspection`, `/post-trip-inspection` | Осмотры и история цикла |
+| `/route-loading` | Завтрашний складской рейс, фото брокера и упаковки, подтверждение всех мест Delivery |
 | `/pickup`, `/dropoff` | Запись Pickup и сверка Dropoff; контекст заказа передаётся в переходах/query |
 | `/orders/:orderNumber/details` | Сведения и контакты заказа |
 | `/orders/:orderNumber/labels` | Этикетки мест |
@@ -116,7 +122,7 @@ Owner согласовал 12 BD и отложил 3; актуальные от�
 - Unloading использует входящие fixtures; полный переход созданный исходящий Trip → входящий Trip → финальная Delivery не соединён автоматически.
 - Политики hardware, retention, security, legal/compliance, source master и deployment не определены окончательно. PostgreSQL POC не подтверждён runtime migration/RLS проверками.
 - В пользовательском UI сохраняются обычные продуктовые названия Print/Scan и статусы; технические ограничения документируются здесь, служебные сценарии — Administration. UI не менялся при синхронизации.
-- Исходные DOCX и legacy audit ignored в Git; локально существуют, но не доступны при clean clone. См. риски передачи в [аудите](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/current/REPOSITORY_AUDIT.md).
+- Исходные DOCX и legacy audit ignored в Git; локально существуют, но не доступны при clean clone. См. риски передачи в [аудите](../docs/current/REPOSITORY_AUDIT.md).
 
 ## Open Questions
 

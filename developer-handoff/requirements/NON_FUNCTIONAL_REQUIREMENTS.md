@@ -17,7 +17,7 @@
 | Бизнес-граница | Saved on device отличается от серверного confirmed; write failure явно обозначается. |
 | Метод проверки | Сохранить draft → завершить процесс/перезапустить в согласованных условиях → проверить draft и IDs; отдельно моделировать отказ локальной записи. |
 | Связанные данные / workflow | Draft, Evidence, Local persistence / [UC-05](WORKFLOWS_AND_USE_CASES.md#uc-05) |
-| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [PickupCaptureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupCaptureScreen.tsx); [DropoffVerifyScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DropoffVerifyScreen.tsx) |
+| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [PickupCaptureScreen](../../wireframe/src/screens/PickupCaptureScreen.tsx); [DropoffVerifyScreen](../../wireframe/src/screens/DropoffVerifyScreen.tsx) |
 | Зависимости | OQ-07 |
 | Ограничение | Политики выгрузки/TTL и cold start отдельно OQ-07. |
 
@@ -53,7 +53,7 @@
 | Бизнес-граница | BD-07: повторная отправка без дублирования принята как основа offline-friendly работы. POC подтверждает только Create CargoPlace; распространение на production проверяется отдельно. |
 | Метод проверки | Повторить запрос после потерянного ответа; повторить ID с иным содержимым. |
 | Связанные данные / workflow | Operation ID, Result, Business event / [UC-17](WORKFLOWS_AND_USE_CASES.md#uc-17) |
-| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) ; [BD decisions](RELEASE_1_DECISIONS.md) |
+| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](../../backend/openapi.yaml) ; [BD decisions](RELEASE_1_DECISIONS.md) |
 | Зависимости | OQ-07, OQ-03 |
 | Ограничение | Exact key scope, срок хранения и retry protocol требуют согласования. |
 
@@ -71,7 +71,7 @@
 | Бизнес-граница | Reference Keep local changes не production last-write-wins policy; immutable facts не заменяются merge. |
 | Метод проверки | На двух устройствах изменить одну revision; отдельно воспроизвести signed/assignment conflict. |
 | Связанные данные / workflow | Entity/evidence revision, Conflict, Assignment / [UC-17](WORKFLOWS_AND_USE_CASES.md#uc-17) |
-| Источник / обоснование | [photoEvidenceDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidenceDomain.ts); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md) |
+| Источник / обоснование | [photoEvidenceDomain](../../wireframe/src/photoEvidenceDomain.ts); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md) |
 | Зависимости | OQ-07, OQ-04, OQ-06 |
 | Ограничение | Для финального AC нужна conflict matrix, не только happy-path retry. |
 
@@ -89,7 +89,7 @@
 | Бизнес-граница | Offline Close только ready_to_close; closed устанавливает сервер; document snapshot lifecycle отдельно. |
 | Метод проверки | Потерять сеть до/после принятия Close и восстановить связь. |
 | Связанные данные / workflow | Operation close state, Result, Document job outcome / [UC-13](WORKFLOWS_AND_USE_CASES.md#uc-13) |
-| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Confirmed flow decisions](../decisions/DECISION_LOG.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) |
+| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Confirmed flow decisions](../decisions/DECISION_LOG.md); [OpenAPI POC](../../backend/openapi.yaml) |
 | Зависимости | OQ-07, OQ-08 |
 | Ограничение | Active UI close markers не реализуют этот target service. |
 
@@ -107,7 +107,7 @@
 | Бизнес-граница | Подтверждено для Pickup/Delivery/receive drafts; memory-only Loading/generatedTrip — gap, а не гарантированное восстановление. |
 | Метод проверки | Прервать draft на каждом сохранённом шаге; восстановить; отменить/повторить navigation. |
 | Связанные данные / workflow | Draft, Revision, LoadSelection, Recovery result / [UC-17](WORKFLOWS_AND_USE_CASES.md#uc-17) |
-| Источник / обоснование | [pickupDraftStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/pickupDraftStore.ts); [DropoffVerifyScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DropoffVerifyScreen.tsx); [interstateStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateStore.tsx) |
+| Источник / обоснование | [pickupDraftStore](../../wireframe/src/pickupDraftStore.ts); [DropoffVerifyScreen](../../wireframe/src/screens/DropoffVerifyScreen.tsx); [interstateStore](../../wireframe/src/interstateStore.tsx) |
 | Зависимости | OQ-07 |
 | Ограничение | Production invariant расширяется только по утверждённой offline/recovery матрице. |
 
@@ -125,7 +125,7 @@
 | Бизнес-граница | BD-08/10: реальные фото/подписи/PDF сохраняются с Order/handoff/version; metadata не заменяют файл. Физическое хранилище и лимиты не выбраны. |
 | Метод проверки | Capture → локальное сохранение → прерывание upload → retry → открыть тот же файл/version. |
 | Связанные данные / workflow | Photo/PDF asset, Metadata, Upload state / [UC-10](WORKFLOWS_AND_USE_CASES.md#uc-10) |
-| Источник / обоснование | [photoEvidenceDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidenceDomain.ts); [Baseline](../PROJECT_BASELINE.md); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) ; [BD decisions](RELEASE_1_DECISIONS.md) |
+| Источник / обоснование | [photoEvidenceDomain](../../wireframe/src/photoEvidenceDomain.ts); [Baseline](../PROJECT_BASELINE.md); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) ; [BD decisions](RELEASE_1_DECISIONS.md) |
 | Зависимости | OQ-05, OQ-07 |
 | Ограничение | Форматы, size/compression/checksum/limits и сроки локального хранения не утверждены. |
 
@@ -161,7 +161,7 @@
 | Бизнес-граница | BD-06 уточняет прежнюю branch/assignment модель: такие ограничения не обязательны первого этапа. Бизнес-инварианты подписания/immutable versions действуют для всех. |
 | Метод проверки | Два зарегистрированных пользователя видят весь app scope; неподтверждённый actor не допускается online; подмена client role не даёт подлинной сессии. |
 | Связанные данные / workflow | User, Capability, Scope, Assignment / [UC-18](WORKFLOWS_AND_USE_CASES.md#uc-18) |
-| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) ; [BD decisions](RELEASE_1_DECISIONS.md) |
+| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](../../backend/openapi.yaml) ; [BD decisions](RELEASE_1_DECISIONS.md) |
 | Зависимости | OQ-06, OQ-12 |
 | Ограничение | IdP, onboarding, logout, offline expiry и revocation требуют технической policy NFR-010. |
 
@@ -197,7 +197,7 @@
 | Бизнес-граница | PD-013; подпись — защищённый asset с traceable signer/actor/document version. OTP value не документный атрибут. |
 | Метод проверки | Подписать две разные версии; попытаться reuse без consent/delegation; открыть document metadata. |
 | Связанные данные / workflow | Signature asset, Confirmation, Delegation, OTP reference / [UC-07](WORKFLOWS_AND_USE_CASES.md#uc-07) |
-| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [deliveryOtpDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/deliveryOtpDomain.ts) |
+| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [deliveryOtpDomain](../../wireframe/src/deliveryOtpDomain.ts) |
 | Зависимости | OQ-06, OQ-08 |
 | Ограничение | Конкретные legal wording, verification evidence и asset protection design ещё не утверждены. |
 
@@ -215,7 +215,7 @@
 | Бизнес-граница | Не использовать размер текущего bundle или 40/100 mock photos как production SLA. |
 | Метод проверки | Согласовать набор orders/places/photos, размеры файлов, concurrency/network profile; измерить agreed percentiles. |
 | Связанные данные / workflow | Workload, Timing result, Device/network profile / [UC-18](WORKFLOWS_AND_USE_CASES.md#uc-18) |
-| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) |
+| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [OpenAPI POC](../../backend/openapi.yaml) |
 | Зависимости | OQ-10, OQ-09, OQ-15 |
 | Ограничение | Новых численных нормативов в draft нет; таблица параметров ниже. |
 
@@ -251,7 +251,7 @@
 | Бизнес-граница | Android не обязательная платформа первого этапа. Полный supported OS/device/printer matrix ещё Needs Decision; Code128 reference не доказывает SDK compatibility. |
 | Метод проверки | На каждом утверждённом device/OS/printer сочетании пройти capture/scan/reprint/offline/reconnect. |
 | Связанные данные / workflow | Device, OS, Printer/scanner, Compatibility result / [UC-11](WORKFLOWS_AND_USE_CASES.md#uc-11) |
-| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [PlaceLabelsScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PlaceLabelsScreen.tsx); [ScanScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/ScanScreen.tsx) ; [BD decisions](RELEASE_1_DECISIONS.md) |
+| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [PlaceLabelsScreen](../../wireframe/src/screens/PlaceLabelsScreen.tsx); [ScanScreen](../../wireframe/src/screens/ScanScreen.tsx) ; [BD decisions](RELEASE_1_DECISIONS.md) |
 | Зависимости | OQ-09, OQ-10, OQ-15 |
 | Ограничение | OS versions, минимальные ресурсы и device count не придуманы. |
 
@@ -269,7 +269,7 @@
 | Бизнес-граница | Stage 0 подтверждает неизменяемую историю и audit подписания; единый состав полей для всех production событий предлагается для согласования. |
 | Метод проверки | Создать/повторить/исправить факт; сравнить журнал с outcome и подписанной версией. |
 | Связанные данные / workflow | Operational event, Audit, Correlation, Version / [UC-15](WORKFLOWS_AND_USE_CASES.md#uc-15) |
-| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
+| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](../../backend/openapi.yaml); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
 | Зависимости | OQ-06, OQ-07, OQ-08 |
 | Ограничение | Retention, доступ к журналам и перечень допустимых log fields — OQ-05/06/08. |
 
@@ -287,7 +287,7 @@
 | Бизнес-граница | Рекомендуется понятное сообщение без чувствительных payload; retry только при допустимости, не повторить бизнес-факт. |
 | Метод проверки | Fault injection по классам; проверить draft/result, retry/cancel и correlation для поддержки. |
 | Связанные данные / workflow | Error class, Attempt, Correlation, Draft / [UC-17](WORKFLOWS_AND_USE_CASES.md#uc-17) |
-| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [DropoffVerifyScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DropoffVerifyScreen.tsx); [photoEvidenceDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidenceDomain.ts); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) |
+| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [DropoffVerifyScreen](../../wireframe/src/screens/DropoffVerifyScreen.tsx); [photoEvidenceDomain](../../wireframe/src/photoEvidenceDomain.ts); [OpenAPI POC](../../backend/openapi.yaml) |
 | Зависимости | OQ-07, OQ-10, OQ-11 |
 | Ограничение | Error taxonomy и каналы поддержки требуют согласования; API error DTO здесь не создаётся. |
 
@@ -323,7 +323,7 @@
 | Бизнес-граница | Рекомендуется доступная обратная связь не только цветом и работа с keyboard/screen-reader где применимо; без redesign/нового стандарта по умолчанию. |
 | Метод проверки | Пройти критические actions на agreed widths/input modes с длинными названиями/адресами и error states. |
 | Связанные данные / workflow | Screen content, Focus, Error feedback / [UC-01](WORKFLOWS_AND_USE_CASES.md#uc-01) |
-| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [StopNavigation](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/StopNavigation.tsx); [orderDetailsDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderDetailsDomain.ts) |
+| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [StopNavigation](../../wireframe/src/StopNavigation.tsx); [orderDetailsDomain](../../wireframe/src/orderDetailsDomain.ts) |
 | Зависимости | OQ-09, OQ-15 |
 | Ограничение | Compliance standard, accessibility level и точная responsive/device matrix не утверждены. |
 
@@ -341,7 +341,7 @@
 | Бизнес-граница | POC подтверждает atomic Create CargoPlace; границы атомарности остальных handoff/Trip/document commands предлагается определить после требований. |
 | Метод проверки | Прервать применение операции; проверить отсутствие частичного подтверждённого факта и корректный retry. |
 | Связанные данные / workflow | Command, Place, Evidence, Event, Quality state / [UC-18](WORKFLOWS_AND_USE_CASES.md#uc-18) |
-| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml); [cargoDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/cargoDomain.ts) |
+| Источник / обоснование | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [OpenAPI POC](../../backend/openapi.yaml); [cargoDomain](../../wireframe/src/cargoDomain.ts) |
 | Зависимости | OQ-03, OQ-07, OQ-08 |
 | Ограничение | Транзакционные границы для handoff/Trip/document отдельно согласуются; физическая БД не выбирается. |
 
@@ -359,7 +359,7 @@
 | Бизнес-граница | Рекомендуется отличать reference unit tests, production integration tests и approval; private source availability отдельно OQ-14. |
 | Метод проверки | Повторить agreed tests на pinned source/docs версии и проверить доступность evidence новому участнику. |
 | Связанные данные / workflow | Requirement, Test evidence, Decision, Source version / [UC-18](WORKFLOWS_AND_USE_CASES.md#uc-18) |
-| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [Confirmed flow decisions](../decisions/DECISION_LOG.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) |
+| Источник / обоснование | [Baseline](../PROJECT_BASELINE.md); [Confirmed flow decisions](../decisions/DECISION_LOG.md); [OpenAPI POC](../../backend/openapi.yaml) |
 | Зависимости | OQ-14, OQ-15 |
 | Ограничение | Не является утверждённым rollout plan или разрешением на pilot. |
 

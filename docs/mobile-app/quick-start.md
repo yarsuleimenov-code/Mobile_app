@@ -4,6 +4,8 @@ Use this as a short guide to the current Mobile App interface. The deployed buil
 
 ## Before you start
 
+Main sequence: **Route Loading** for the warehouse’s next-day preparation → **Pre-trip → Load today’s route → Start Pickup / Start Delivery → handoff and Complete stop → Complete route at the warehouse → separate Post-trip → Sync now**. Warehouse loading is independent of Pre-trip. Tomorrow’s load and today’s route are different sample plans in this prototype; they do not demonstrate the same places moving between days.
+
 The employee profile in **More** shows **John Doe**. New driver confirmations and vehicle inspections use this name automatically. **Driver name** is read-only. Enter the customer's name separately when requested.
 
 Open **Cargo operations**. Before **Load today’s route** becomes available, complete the required **Pre-trip inspection**. Pickup and Delivery can still be opened directly in the wireframe. A loaded Spoke route is a local fixture, not a live dispatch assignment.
@@ -16,7 +18,7 @@ Open **Cargo operations**. Before **Load today’s route** becomes available, co
 
 ## Finish vehicle use
 
-If you used a route, select **Complete route** on Home when you return to the warehouse. Open **Post-trip inspection** separately. Capture the same 13 photos, enter the ending odometer, review the trip distance if both readings are available and select **Complete Post-trip**. **Start next vehicle cycle** archives the pair. [Post-trip instructions](user-guide.md#post-trip-inspection).
+If you used a route, select **Complete route** on Home when you return to the warehouse. Select **Open** on **Post-trip inspection**, then explicitly select **Start Post-trip**. Without a route, use **End vehicle use & start Post-trip**. Viewing and returning does not start the inspection or block route import. Capture the same 13 photos, enter the ending odometer, review the trip distance if both readings are available and select **Complete Post-trip**. **Start next vehicle cycle** archives the pair. [Post-trip instructions](user-guide.md#post-trip-inspection).
 
 ## Load the next warehouse route
 
@@ -56,12 +58,16 @@ For a call, select **Call** in the conversation or **Inbox → Calls → Call ba
 
 ## Complete Pickup
 
+If a handoff cannot happen, use **Fail stop → Reason for failure → Confirm failure**. A reason is required. Home/Tasks shows **Failed**; **Back to Tasks** lets you continue. Before **Complete route**, **Undo** returns the stop to ready; then select Start again. Failed does not mean a successful cargo handoff.
+
 1. Confirm the Order number and operational name. At an assigned stop, select **Start Pickup** when work begins.
 2. Enter each dimension group's **Qty**, L/W/H and weight per place. Add a reason for unknown measurements.
 3. Add at least one cargo photo. Wait for the draft to save.
 4. Select **Continue to Pickup review**. Print/check place labels if needed.
 5. Review evidence and exceptions. Choose **Sign on device** or **SMS code**. Each party adds an optional **Your comment** on their own signing screen. With SMS code, record **Contact comment (reported)** before verification; the driver comments on their signing screen. Select **Send verification code**, enter the contact's six-digit code and select **Verify recipient**. In the prototype every six-digit code succeeds except `111111`.
 6. Complete the contact confirmation. Select **Continue to signing** for an on-device signature or **Continue to driver signature** after OTP verification. Obtain the Zaberman driver signature and select **Confirm & lock Pickup snapshot**.
+
+If cargo was handed over but the contact cannot sign or confirm by SMS, select **Unable to get contact confirmation** in original Pickup/Delivery review, enter **Reason (required)**, then **Continue to driver signature** and sign as the driver. The document retains **Contact confirmation pending**, with an entry in **Tasks → Contact follow-up**. This exception does not apply to Supplemental. Completion without the driver signature is blocked.
 
 At an assigned stop, select **Complete stop** after confirming the handoff. Use **Add packing photos** on the signed Pickup or in **Order details** to add optional packing photos later.
 
@@ -72,8 +78,8 @@ At an assigned stop, select **Complete stop** after confirming the handoff. Use 
 3. Add at least one Delivery photo, or if you find damage, select **Record damage**, add a damage photo and describe it.
 4. Select **Continue to Delivery review**, then **Open Delivery review**. If prompted, lock Pickup first.
 5. Review evidence and choose **Sign on device** or **SMS code** for the contact. For SMS code, send the code to the displayed masked number and enter the recipient's code. In the prototype, every six-digit code succeeds except `111111`, which demonstrates an invalid code.
-6. Obtain the driver signature, select **Complete Order eBOL** and open POD.
-7. At an assigned stop, select **Complete stop** after confirming the handoff.
+6. Obtain the driver signature and select **Complete Order eBOL**.
+7. At an assigned stop, select **Complete stop** when work at the address is finished, then open **View POD**. The next stop can be started after completion. If Delivery required Pickup review first, return to Delivery and finish the same active stop.
 
 ## Scan cargo
 
@@ -84,6 +90,12 @@ Open **Scan** and use **Scan label** or **Enter code manually**. A found PlaceID
 Open **More → Administration → Owner-demo rehearsal**. **Complete route & Post-trip** starts at warehouse return, **Next-day route loading** opens tomorrow's load with broker photos, and **Partial sync & retry** opens More with sample queue records. Reopening continues saved progress. The route-completion example requires any other active vehicle cycle to be finished first. [Scenario instructions](user-guide.md#rehearsal-scenarios-in-administration).
 
 ## If something is wrong
+
+Without photos, both current Pickup and Delivery forms block continuation: keep the draft and tell the responsible manager what is missing and why. Release 1 rule BD-09 allows that explanation, but a no-photo override is not implemented in this prototype. Do not add a fictitious photo.
+
+For a vehicle problem, contact the vehicle lead/dispatch outside the app and agree next steps. The new inspection has no Pass/Issue or self-service override; prototype photo markers do not prove the vehicle is safe.
+
+For Pending/Retry needed/Conflict records, do not reset data or clear the browser. Check Queue details, connectivity and retry; escalate a persistent conflict. Use **Show all … items** if only part of the queue is visible. **Synced** is a local scenario result, not production-server acknowledgement.
 
 Do not confirm an incorrect order or cargo match. Correct a draft before signing; after Pickup is locked, use Supplemental Pickup for added places. An unknown scan creates nothing. Record damage with details rather than marking no damage. If the screen blocks completion, follow its warning and return to the missing step. For a situation without a documented path, escalate through your operational lead.
 

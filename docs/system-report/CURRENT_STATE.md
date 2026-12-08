@@ -1,8 +1,10 @@
 # Текущее техническое состояние
 
-Актуализировано **2026-11-10**. Исторический срез от 2026-10-16 зафиксирован в commit `1abe03ce0cd54697dedf713a0657c5f41f69ece3`.
+Актуализировано **2026-12-02**. Исторический срез от 2026-10-16 зафиксирован в commit `1abe03ce0cd54697dedf713a0657c5f41f69ece3`.
 
-Текущее состояние описано в [PROJECT_BASELINE](../PROJECT_BASELINE.md) и дополнении [Pickup и Delivery — шаги 1–7](../requirements/PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md). Приёмка исходного среза подтверждена owner 2026-10-16.
+Текущее состояние прототипа `3f5b37d` описано в [PROJECT_BASELINE](../PROJECT_BASELINE.md) и дополнении [Pickup и Delivery — шаги 1–13 и правила посещения](../requirements/PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md). Приёмка исходного среза подтверждена owner 2026-10-16.
+
+Пакет **1.1 от 2026-12-02** фиксирует базовый Git-коммит плюс локальное исправление раннего Post-trip и обновлённые требования. [Цикл/вопросы](../requirements/RELEASE_1_WORKFLOW_AND_QUESTIONS.md), [проверка](../current/HANDOFF_VALIDATION_2026_12_02.md), [воспроизведение среза](../../developer-handoff/README.md). Исторические commit references ниже не включают этот uncommitted increment.
 
 ## Реализованные контуры
 
@@ -32,6 +34,10 @@
 Same Day/RouteRun не имеет активного самостоятельного flow; старые компоненты не подключены к router. Active CargoRecord не содержит Order-owned movement_type; Interstate eligibility основан на status/origin/destination. Prototype QR кодирует читаемый PlaceID ZB-ORDER-NN, POC/PD-009 — UUIDv7 с versioned payload. Scan и Route Loading принимают также поддерживаемую ссылку с параметром cargo. Branch selector содержит шесть значений, а старая матрица описывала NJ1 ↔ CA1/CA2. Offline — локальная демонстрация уже загруженного приложения; server Close/sync отсутствуют. Подробная классификация — [аудит](../current/REPOSITORY_AUDIT.md).
 
 ## Проверки и история
+
+Синхронизация документации 2026-11-10 включает текущий developer-handoff с currentPrototypeCommit `3f5b37d`, нормализованные SHA-256 исходников и копий, обновлённые RU/EN инструкции и сборку help. Исторический referencePrototypeCommit COM-002 и закреплённые ссылки исходного пакета сохраняют своё происхождение. Код приложения при этой синхронизации не изменялся.
+
+Проверки 2026-11-10 после исправления Delivery завершились с 205 успешными тестами в 31 файле и успешной сборкой приложения. В Chrome воспроизведён сбой заказа #11076543 при переходе через Pickup review. После исправления завершены новая Delivery, сохранённая подпись без привязки и маршрутный Pickup; проверены сохранность подписанного документа и старт следующей точки. Цвета Completed/In progress/Failed и возврат белого фона после Undo проверены на Home и Tasks при мобильной и десктопной ширине. Реализация опубликована в `3f5b37d`.
 
 Браузерные прогоны 2026-11-06 покрыли Pickup → Supplemental → Delivery → POD, автоподстановку John Doe и сохранение прежнего подписанта, Pre-trip/Post-trip, QR preview/lookup и повторный scan, фото брокеров, пять мест Route Loading, возврат на склад перед Post-trip и частичный sync с повтором оставшейся записи. Проверка выполнялась отдельными сценариями в локальном Chrome при ширине 390 px. Сквозная смена с сотрудником склада, телефон и реальное оборудование остаются за границами этих прогонов.
 

@@ -1,14 +1,14 @@
 # Техническое задание Mobile App
 
-**Draft 1.2 — 2026-10-16. Согласованная бизнес-основа Release 1; финальная приёмка ТЗ не выполнена.** Основание: утверждённые UI/UX и реализованная логика прототипа, [baseline](../PROJECT_BASELINE.md), [решения](../decisions/DECISION_LOG.md) и текущая задача owner Phase 2. Текущий остаток [15 OQ и согласованный scope](RELEASE_1_DECISIONS.md) учитывает 12 согласованных и 3 отложенных BD. Это полный проект требований с обозначенными пробелами, не окончательная архитектура/API/roadmap.
+**Draft 1.3 — 2026-12-02; пакет передачи 1.1. Согласованная бизнес-основа Release 1; финальная production-приёмка не выполнена.** Основание: утверждённые UI/UX, [baseline](../PROJECT_BASELINE.md), [решения](../decisions/DECISION_LOG.md) и поручение owner обновить ТЗ. Текущий остаток [15 OQ и согласованный scope](RELEASE_1_DECISIONS.md) учитывает 12 согласованных и 3 отложенных BD. [Рабочий цикл, R1-CYCLE-01–07 и вопросы реализации](RELEASE_1_WORKFLOW_AND_QUESTIONS.md) дополняют существующие FR/AC, сохраняя их ID. Android целиком в Release 1 пока не включён подтверждённым решением.
 
-Пакет передачи: **Mobile App Release 1 — ТЗ v1.0, 2026-10-16**. Статус: подготовлен для передачи команде с явно отмеченными уточнениями. [DEVELOPMENT_HANDOFF](../DEVELOPMENT_HANDOFF.md) задаёт состав и порядок работы. Версия пакета не меняет статусы отдельных решений и не означает окончательного утверждения всех деталей.
+Пакет передачи: **Mobile App Release 1 — v1.1, 2026-12-02**. [DEVELOPMENT_HANDOFF](../DEVELOPMENT_HANDOFF.md) задаёт состав и порядок воспроизведения; исходный пакет v1.0 остаётся историей. Версия пакета не меняет статусы открытых решений.
 
 ## Назначение и бизнес-цели
 
 Актуализация [HOV-001](QR_LOCATION_VERIFICATION_INCREMENT_2026_11_03.md). Генерация и проверка этикетки фиксируют местоположение в отдельном сценарии. Результат не входит в условия подписи Pickup/Supplemental/Delivery. Production QR-связь и координаты точек требуют подтверждения.
 
-Текущая реализация описана в [Pickup и Delivery — шаги 1–7](PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md). Локальные статусы остановок, форма фото и Packing photos относятся к браузерному прототипу. Для целевой обработки недоступных фото действует BD-09.
+Текущая реализация на 2026-11-10, reference `3f5b37d`, описана в [Pickup и Delivery, шаги 1–13 и уточнения для разработки](PICKUP_DELIVERY_PROTOTYPE_INCREMENT_2026_11_06.md). Добавлены правила Start/Complete stop, Fail/Undo, заливки статусов, Route Loading и возврата на склад, а также привязки подписи к посещению и совместимости сохранённых Delivery. Базовые FR/AC сохраняют свои ID. Локальные статусы, Reference/Packing photos и очередь относятся к браузерному прототипу. Для целевой обработки недоступных фото действует BD-09.
 
 Актуализация 2026-10-27: COM-001 описывает уже принятый блок Inbox/Calls прототипа `0c948b4`; FR-001/044/045 и UC-16 уточнены, добавлены отдельные COM-AC/CALL-TC. Остальные требования draft 1.2 и отложенный scope реальной телефонии сохраняются.
 
@@ -37,7 +37,7 @@
 | Confirmed reference scope | Home/Tasks/Scan/Inbox/More; ручные и назначенные Pickup/Dropoff; draft/groups/measurements/photos; Order details/Requirements/contacts/map-copy; eBOL/signature/OTP/Supplemental/POD/version actions/email-copy; Cargo/labels; Interstate load/review/Trip/BOL/receive/archive; Pre/Post-trip; communications; help и служебные reference controls |
 | Accepted product concepts | Раздельные local handoffs; Same Day через RouteRun, Order-owned movement_type; UUIDv7 opaque identity/alias; immutable facts/versions, correction/reversal; PD-014 ownership |
 | Scope после ответов BD | Внутренний dispatch/Same Day orchestration не требуется; Interstate позднее; exceptions через диспетчера и skip. Полный доступ зарегистрированным, gate только route import, платформа iPhone/iPad. Mapping/session/conflicts/hardware/NFR параметры ещё открыты |
-| Не включать автоматически | Redesign, route optimization, payment/billing, полноценную ERP/desktop administration, shift accounting, repair management, новые incoming/missed calls/call history, barcode standalone Sheets scope, replacement label flow без решения |
+| Не включать автоматически | Redesign, route optimization, payment/billing, полноценную ERP/desktop administration, shift accounting, repair management, production-телефонию (Inbox/Calls остаётся принятой reference-базой COM-001), barcode standalone Sheets scope, replacement label flow без решения |
 | Вне этой документационной задачи | Изменение кода/UI/workflows/моделей/config, реализация интеграций, финальная физическая БД/stack и commit/push. Architecture draft и Development Plan зависимостей подготовлены отдельно |
 
 Это каталог reference функциональности. Колонка Release 1 у каждого FR задаёт применимость; ранние scope/actor описания ниже читаются с уточнениями BD-01–15. Ядро первого релиза определено BD-01/03; см. [scope](RELEASE_1_DECISIONS.md#scope-первого-релиза). Поздние и условные модули не включаются автоматически. Реальный способ реализации camera/scan/print/SMS/files определяется после требований, без подмены имитаций внешними гарантиями.
@@ -75,7 +75,7 @@
 | Альтернативные сценарии | Неизвестный hash route возвращает Home; Help открывает RU/EN help. |
 | Исключения / ошибки | Нет контекста заказа — предусмотренное empty/blocking состояние, без чужих данных. |
 | Связанные сущности | User context, Order, Task |
-| Источник | [Baseline](../PROJECT_BASELINE.md); [App.tsx](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/App.tsx) |
+| Источник | [Baseline](../PROJECT_BASELINE.md); [App.tsx](../../wireframe/src/App.tsx) |
 | Нерешённые зависимости | Нет отдельного OQ по ядру; общие production NFR применяются |
 
 - **FR-001-AC1:** Каждый из пяти пунктов Home / Tasks / Scan / Inbox / More открывает свой экран (COM-001).
@@ -98,7 +98,7 @@
 | Альтернативные сценарии | Смена Order выполняется явным Open selected order; уже locked версия read-only. |
 | Исключения / ошибки | Stale review, прямой signing без review или другой Order не могут подтвердить текущую передачу. |
 | Связанные сущности | Order, Stop, Draft, Evidence revision |
-| Источник | [PickupCaptureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupCaptureScreen.tsx); [PickupSignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupSignatureScreen.tsx); [demoRehearsal tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/demoRehearsal.test.ts) |
+| Источник | [PickupCaptureScreen](../../wireframe/src/screens/PickupCaptureScreen.tsx); [PickupSignatureScreen](../../wireframe/src/screens/PickupSignatureScreen.tsx); [demoRehearsal tests](../../wireframe/src/demoRehearsal.test.ts) |
 | Нерешённые зависимости | OQ-07 |
 
 - **FR-002-AC1:** Переход к деталям и назад сохраняет Order A и его данные.
@@ -121,7 +121,7 @@
 | Альтернативные сценарии | Нет совпадений — empty state; из остановки доступны детали и customer thread. |
 | Исключения / ошибки | Недоступный адрес/данные обозначаются явно; политика stale/cancelled задач не определена. |
 | Связанные сущности | Task, Stop, Order, Route context |
-| Источник | [TasksScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/TasksScreen.tsx); [spokeDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/spokeDomain.ts) |
+| Источник | [TasksScreen](../../wireframe/src/screens/TasksScreen.tsx); [spokeDomain](../../wireframe/src/spokeDomain.ts) |
 | Нерешённые зависимости | OQ-01, OQ-03 |
 
 - **FR-003-AC1:** Фильтр Pickup исключает Dropoff из результатов.
@@ -144,7 +144,7 @@
 | Альтернативные сценарии | При завершённом Post-trip сначала начать новый cycle; route можно убрать и загрузить заново. |
 | Исключения / ошибки | Issue/неполный осмотр блокирует import. API failure не заменяет старый маршрут пустым успешным; refresh/cancel и восстановление допуска — RQ-03/04. |
 | Связанные сущности | Inspection, Route context, Stop |
-| Источник | [CargoHomeScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/0c948b46ff7ae4fe9e13de2956a63be8480253e8/wireframe/src/screens/CargoHomeScreen.tsx); [preTripInspectionDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/preTripInspectionDomain.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [CargoHomeScreen](../../wireframe/src/screens/CargoHomeScreen.tsx); [preTripInspectionDomain](../../wireframe/src/preTripInspectionDomain.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-03, OQ-12 |
 
 - **FR-004-AC1:** На Home до успешного осмотра загрузка маршрута недоступна.
@@ -167,7 +167,7 @@
 | Альтернативные сценарии | Нет Requirements — блок скрыт; длинные названия/текст переносятся. |
 | Исключения / ошибки | Отсутствующее external/internal значение не заменяется выдуманными данными. |
 | Связанные сущности | Order, OrderDetails, Source reference |
-| Источник | [orderDetailsDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderDetailsDomain.ts); [orderRequirements](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderRequirements.ts); [Baseline](../PROJECT_BASELINE.md) |
+| Источник | [orderDetailsDomain](../../wireframe/src/orderDetailsDomain.ts); [orderRequirements](../../wireframe/src/orderRequirements.ts); [Baseline](../PROJECT_BASELINE.md) |
 | Нерешённые зависимости | OQ-03 |
 
 - **FR-005-AC1:** Requirements с переносами виден полностью и входит в Copy summary.
@@ -190,7 +190,7 @@
 | Альтернативные сценарии | Draft можно сохранить без имени; исходное trade_name read-only; signed document/reprint сохраняет свой snapshot. |
 | Исключения / ошибки | Неверный формат введённого значения отклоняется; отсутствие данных допускается с комментарием BD-09. Отсутствие обязательного комментария блокирует переход. |
 | Связанные сущности | OrderDetails, Change entry, Document snapshot |
-| Источник | [orderDetailsDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderDetailsDomain.ts); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [orderDetails tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderDetails.test.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [orderDetailsDomain](../../wireframe/src/orderDetailsDomain.ts); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [orderDetails tests](../../wireframe/src/orderDetails.test.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-06 |
 
 - **FR-006-AC1:** Имя из 81 символа отклоняется; если сведения отсутствуют, комментарий менеджера с перечнем и причиной допускает продолжение по BD-09.
@@ -213,7 +213,7 @@
 | Альтернативные сценарии | Нет контакта/stop — явное отсутствие; полный адрес сохраняется в сводке. |
 | Исключения / ошибки | Невалидный handle не превращается в ошибочный deep link; clipboard failure обозначается. |
 | Связанные сущности | Order, Stop, Team contact |
-| Источник | [teamContactsDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/teamContactsDomain.ts); [teamContacts tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/teamContactsDomain.test.ts) |
+| Источник | [teamContactsDomain](../../wireframe/src/teamContactsDomain.ts); [teamContacts tests](../../wireframe/src/teamContactsDomain.test.ts) |
 | Нерешённые зависимости | OQ-03 |
 
 - **FR-007-AC1:** Copy summary включает выбранный Order, операцию, stop/address и Requirements.
@@ -236,7 +236,7 @@
 | Альтернативные сценарии | При недоступном адресе действие не отправляет пустой destination. |
 | Исключения / ошибки | Нет доступа к clipboard/внешнему приложению — понятный результат, draft сохраняется. |
 | Связанные сущности | Stop, Address, Draft |
-| Источник | [StopNavigation](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/StopNavigation.tsx); [externalNavigation tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/externalNavigationDomain.test.ts) |
+| Источник | [StopNavigation](../../wireframe/src/StopNavigation.tsx); [externalNavigation tests](../../wireframe/src/externalNavigationDomain.test.ts) |
 | Нерешённые зависимости | OQ-09 |
 
 - **FR-008-AC1:** Destination соответствует полному адресу выбранной остановки.
@@ -246,26 +246,26 @@
 
 **Предрейсовый осмотр**
 
-В текущем прототипе шаг 10 заменяет Check → Photos на Vehicle → Equipment → Review и добавляет одометр в обоих осмотрах. Поведение прототипа описано в [UC-04](WORKFLOWS_AND_USE_CASES.md#uc-04). Ниже сохранена ранее согласованная база Release 1.
+Действующий процесс — Vehicle → Equipment → Review, шаг 10 принятого прототипа. Прежние четыре Pass/Issue сохраняются только в истории завершённых записей; не являются условиями нового осмотра.
 
 | Поле | Требование |
 |---|---|
 | Module / Workflow | Inspections / [UC-04](WORKFLOWS_AND_USE_CASES.md#uc-04) |
 | Статус | Confirmed |
 | Release 1 | Core / сохраняемая база первого этапа |
-| Описание | Сохранить Check → Photos → Review: четыре проверки, 13 обязательных фото с камеры и attestation. |
-| Бизнес-правило | На Check четыре пункта: Lights & reflectors, Windows, mirrors & wipers, Leaks under vehicle, Emergency equipment. Для завершения все четыре должны быть Pass. На Photos требуется по одному фото на карточку: Front, Rear, Driver side, Passenger side, Dashboard, Tires & wheels, 2x Dollies, Hand truck, Scales, 2x Utility knifes/Measuring tape, Lamp, DeWalt case, Milwaukee open bag. Загрузка из галереи недоступна. |
+| Описание | Пять фото машины и начальный одометр → восемь фото оборудования → подтверждение водителя. |
+| Бизнес-правило | Нужны Front, Rear, Driver side, Passenger side, Dashboard; затем Tires & wheels, 2x Dollies, Hand truck, Scales, 2x Utility knifes/Measuring tape, Lamp, DeWalt case, Milwaukee open bag. Одометр — целое неотрицательное число в mi. Ответственный подставляется из учётной записи; нет нового Pass/Issue-чек-листа. Все 13 фото обязательны, галерея недоступна; BD-09 на осмотр не распространяется. |
 | Пользователь / роль | Водитель |
 | Предусловия | Открыт незавершённый Pre-trip vehicle cycle. |
-| Основной сценарий | Ответить по checks → сделать 13 фото → подтвердить attestation → завершить. |
+| Основной сценарий | Vehicle/odometer → Equipment → Review/attestation → сохранить completed и открыть импорт маршрута Spoke. |
 | Альтернативные сценарии | Прервать и продолжить сохранённый осмотр; завершённый результат read-only. |
-| Исключения / ошибки | Issue, недостающее фото, отсутствие attestation/camera или ошибка сохранения не дают объявить успешный осмотр. |
+| Исключения / ошибки | Недостающее фото, невалидный/пустой одометр, отсутствие attestation/camera или ошибка сохранения не дают passed. Неисправности и допуск после ремонта/смены машины — RQ-04. |
 | Связанные сущности | Vehicle context, Inspection, Check, Photo |
-| Источник | [preTripInspectionDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/preTripInspectionDomain.ts); [PreTripInspectionScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PreTripInspectionScreen.tsx) |
+| Источник | [preTripInspectionDomain](../../wireframe/src/preTripInspectionDomain.ts); [PreTripInspectionScreen](../../wireframe/src/screens/PreTripInspectionScreen.tsx) |
 | Нерешённые зависимости | OQ-05, OQ-12 |
 
-- **FR-009-AC1:** При одном Issue осмотр не получает passed.
-- **FR-009-AC2:** Четыре Pass, все 13 обязательных фото и attestation позволяют завершить осмотр. Загрузка из галереи недоступна.
+- **FR-009-AC1:** Без любого из 13 фото, валидного одометра или подтверждения завершение невозможно; ошибка записи не открывает маршрут.
+- **FR-009-AC2:** Все 13 фото, одометр и attestation сохраняют ответственного/время и открывают импорт. Остальные функции и складская Route Loading не блокируются; старые осмотры остаются читаемыми.
 
 ### FR-010
 
@@ -277,18 +277,18 @@
 | Статус | Confirmed |
 | Release 1 | Core / сохраняемая база первого этапа |
 | Описание | Сохранить Post-trip, историю пар осмотров и Start next vehicle cycle. |
-| Бизнес-правило | Issue требует описания, но не запрещает Post-trip report; незавершённые stops требуют acknowledgment, не закрываются автоматически. |
+| Бизнес-правило | Для загруженного маршрута сначала отдельно Complete route по возвращении на склад; активные/необработанные stops блокируют возврат. Failed с причиной считается обработанным, не успешным. Открытие экрана не начинает Post-trip; startedAt фиксируется явным действием. В день без маршрута пользователь явно завершает использование машины. |
 | Пользователь / роль | Водитель |
 | Предусловия | Есть completed Pre-trip; Post-trip ещё не завершён. |
-| Основной сценарий | Те же четыре проверки и 13 фото, что в FR-009 → attestation → завершение → новый cycle. При Issue требуется описание. |
+| Основной сценарий | Явное начало → пять фото машины/конечный одометр → восемь фото оборудования → attestation → завершение → новый cycle. При обоих показаниях пробег = end − start. |
 | Альтернативные сценарии | Просмотр completed/history read-only; следующий cycle очищает текущий осмотр, сохраняя историю. |
-| Исключения / ошибки | Без issue reason, фото, attestation или acknowledgement при unfinished stops отчёт не завершается. |
+| Исключения / ошибки | Без 13 фото, валидного одометра/attestation или при end < start отчёт не завершается. Просмотр/Back до начала не блокирует импорт маршрута. Исторический Issue сохраняется; новая fleet recovery policy — RQ-04. |
 | Связанные сущности | Vehicle cycle, Pre/Post Inspection, Stop count |
-| Источник | [postTripInspectionDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/postTripInspectionDomain.ts); [postTripInspection tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/postTripInspectionDomain.test.ts) |
+| Источник | [postTripInspectionDomain](../../wireframe/src/postTripInspectionDomain.ts); [postTripInspection tests](../../wireframe/src/postTripInspectionDomain.test.ts) |
 | Нерешённые зависимости | OQ-12 |
 
-- **FR-010-AC1:** Post-trip с описанным Issue завершается без автоматического завершения задач/Trip.
-- **FR-010-AC2:** Новый cycle сохраняет предыдущую пару и снова требует Pre-trip.
+- **FR-010-AC1:** Pre-trip → открыть Post-trip → Back без старта: импорт остаётся доступным, startedAt и новая запись очереди отсутствуют. При загруженном маршруте Post-trip блокируется до Complete route; возврат и осмотр имеют разные времена.
+- **FR-010-AC2:** После явного начала 13 фото, допустимый конечный одометр и attestation завершают Post-trip с ответственным/пробегом; новый cycle сохраняет пару и требует Pre-trip. Старые записи без начального одометра не получают вымышленный пробег.
 
 ### FR-011
 
@@ -307,7 +307,7 @@
 | Альтернативные сценарии | Сохранённые изменения приоритетнее fixtures; пустой draft разрешён без перехода к review. |
 | Исключения / ошибки | Ошибка записи показывает unsaved/error и блокирует продолжение; не переключать Order с несохранённым состоянием. |
 | Связанные сущности | Order, PickupDraft, CargoRecord |
-| Источник | [PickupCaptureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupCaptureScreen.tsx); [pickupDraftDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/pickupDraftDomain.ts); [pickupDraftStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/pickupDraftStore.ts) |
+| Источник | [PickupCaptureScreen](../../wireframe/src/screens/PickupCaptureScreen.tsx); [pickupDraftDomain](../../wireframe/src/pickupDraftDomain.ts); [pickupDraftStore](../../wireframe/src/pickupDraftStore.ts) |
 | Нерешённые зависимости | OQ-07 |
 
 - **FR-011-AC1:** Перезагрузка восстанавливает сохранённые изменения того же draft.
@@ -330,7 +330,7 @@
 | Альтернативные сценарии | Изменение общих параметров применяется местам выбранной группы; удаление группы удаляет её unsigned места. |
 | Исключения / ошибки | Некорректный Qty не создаёт дробные/отрицательные места; UI clamp 1..999 — наблюдаемый reference, не capacity target. |
 | Связанные сущности | DimensionGroup, CargoPlace, Draft history |
-| Источник | [pickupDraftDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/pickupDraftDomain.ts); [cargoDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/cargoDomain.ts); [pickupGroups tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/pickupGroups.test.ts) |
+| Источник | [pickupDraftDomain](../../wireframe/src/pickupDraftDomain.ts); [cargoDomain](../../wireframe/src/cargoDomain.ts); [pickupGroups tests](../../wireframe/src/pickupGroups.test.ts) |
 | Нерешённые зависимости | OQ-09, OQ-10 |
 
 - **FR-012-AC1:** Для Qty=3 существуют три разных PlaceID.
@@ -353,7 +353,7 @@
 | Альтернативные сценарии | Draft сохраняется с неполными данными; review разрешён с reason и warning; legacy allocation отмечен отдельно. |
 | Исключения / ошибки | Отсутствующий reason блокирует review; неизвестное не показывать как измеренный ноль. |
 | Связанные сущности | Measurement, DimensionGroup, Totals |
-| Источник | [measurementDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/measurementDomain.ts); [pickupDraftDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/pickupDraftDomain.ts); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
+| Источник | [measurementDomain](../../wireframe/src/measurementDomain.ts); [pickupDraftDomain](../../wireframe/src/pickupDraftDomain.ts); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
 | Нерешённые зависимости | OQ-05 |
 
 - **FR-013-AC1:** 3×24×24×36 in дают 36.00 cu ft; 3×18 lb дают 54 lb.
@@ -376,7 +376,7 @@
 | Альтернативные сценарии | Ноль фото, неизвестные размеры/вес или иные недостающие сведения груза: записать причину, сохранить и перейти к review с явной неполнотой. |
 | Исключения / ошибки | Отсутствие данных без комментария, ошибка записи, чужой Order или stale revision блокируют переход. Это не разрешение создать вымышленный заказ/место. |
 | Связанные сущности | Draft, OrderDetails, Evidence, eBOL |
-| Источник | [PickupCaptureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupCaptureScreen.tsx); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [measurementDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/measurementDomain.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [PickupCaptureScreen](../../wireframe/src/screens/PickupCaptureScreen.tsx); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [measurementDomain](../../wireframe/src/measurementDomain.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-05, OQ-07 |
 
 - **FR-014-AC1:** При нуле фото и комментарии менеджера с указанием отсутствующих фото и причины сохранённый draft доступен для review; без комментария переход блокируется.
@@ -399,7 +399,7 @@
 | Альтернативные сценарии | Открытый Supplemental продолжается, не создаётся повторная unsigned версия. |
 | Исключения / ошибки | Без новых мест review невозможен; unsigned Supplemental блокирует переход к Delivery review. |
 | Связанные сущности | Order, Supplemental operation/version, CargoPlace |
-| Источник | [pickupDraftDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/pickupDraftDomain.ts); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [PickupCaptureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupCaptureScreen.tsx) |
+| Источник | [pickupDraftDomain](../../wireframe/src/pickupDraftDomain.ts); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [PickupCaptureScreen](../../wireframe/src/screens/PickupCaptureScreen.tsx) |
 | Нерешённые зависимости | OQ-04, OQ-08 |
 
 - **FR-015-AC1:** Original hash/состав/подтверждения не меняются после lock supplement.
@@ -422,7 +422,7 @@
 | Альтернативные сценарии | Повторный вход открывает locked view; редактирование до lock требует повторного review. |
 | Исключения / ошибки | Неполный evidence/подтверждения либо write failure не должны создавать видимость locked success. |
 | Связанные сущности | Order eBOL, HandoffSnapshot, Confirmation |
-| Источник | [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [PickupSignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupSignatureScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
+| Источник | [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [PickupSignatureScreen](../../wireframe/src/screens/PickupSignatureScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
 | Нерешённые зависимости | OQ-07, OQ-08 |
 
 - **FR-016-AC1:** Locked Pickup нельзя перезаписать повторным Save Pickup.
@@ -438,18 +438,18 @@
 | Статус | Confirmed |
 | Release 1 | Core / сохраняемая база первого этапа |
 | Описание | Сохранить последовательность contact confirmation → обязательная подпись водителя на каждой передаче. |
-| Бизнес-правило | Contact: device signature либо verified OTP; водитель подписывает всегда. Подтверждение относится к evidence и exceptions, не к отсутствию damage. |
+| Бизнес-правило | Contact: device signature либо verified OTP; водитель подписывает всегда. Для оригинального Pickup и Delivery при фактической передаче допустим Unable to get contact confirmation с причиной: контакт остаётся pending, водитель подписывает. Это не согласие от имени клиента. |
 | Пользователь / роль | Контакт; водитель Zaberman |
 | Предусловия | Review и имена участников заполнены; evidence актуален. |
 | Основной сценарий | Контакт подтверждает → водитель видит подтверждение и подписывает → lock. |
-| Альтернативные сценарии | OTP заменяет только подпись контакта; Supplemental использует ту же последовательность. |
-| Исключения / ошибки | Нет подписи водителя или contact confirmation — lock недоступен; автоиспользование сохранённой подписи без подтверждения/делегации запрещено. |
+| Альтернативные сценарии | OTP заменяет только подпись контакта. Unable to get contact confirmation → причина → подпись водителя → locked version с Contact confirmation pending и одной follow-up записью на этап. Для Supplemental сохраняется подтверждение контакта. |
+| Исключения / ошибки | Нет подписи водителя или нет ни contact confirmation, ни допустимого исключения с причиной — lock недоступен. Если груз не передан, использовать Fail stop. Автоиспользование подписи/фиктивный OTP запрещены. Закрытие follow-up и поздняя подпись — Q-CONTACT. |
 | Связанные сущности | Contact/driver Confirmation, Evidence version |
-| Источник | [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [PickupSignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupSignatureScreen.tsx); [DeliverySignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DeliverySignatureScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
+| Источник | [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [PickupSignatureScreen](../../wireframe/src/screens/PickupSignatureScreen.tsx); [DeliverySignatureScreen](../../wireframe/src/screens/DeliverySignatureScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
 | Нерешённые зависимости | OQ-06, OQ-08 |
 
 - **FR-017-AC1:** OTP verified без driver signature не позволяет lock.
-- **FR-017-AC2:** Документ с описанным damage можно подтвердить; signer/method/time сохраняются.
+- **FR-017-AC2:** Для original Pickup/Delivery непустая причина и подпись водителя сохраняют pending contact в eBOL/POD, одну follow-up запись и допускают Complete stop текущего визита; без причины/водителя — отказ. Damage не запрещает подтверждение, signer/method/time сохраняются. Supplemental не получает это исключение автоматически.
 
 ### FR-018
 
@@ -468,7 +468,7 @@
 | Альтернативные сценарии | Invalid/expired/delivery error/offline/locked видимы; повтор в пределах согласованной policy. |
 | Исключения / ошибки | Прототип: 3 attempts/3 sends, 111111 invalid; остальные шесть цифр могут success. Этот matcher и лимиты не production verification contract. |
 | Связанные сущности | OTP challenge/state, Confirmation, Order |
-| Источник | [deliveryOtpDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/deliveryOtpDomain.ts); [DeliveryOtpVerification](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/DeliveryOtpVerification.tsx); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts) |
+| Источник | [deliveryOtpDomain](../../wireframe/src/deliveryOtpDomain.ts); [DeliveryOtpVerification](../../wireframe/src/DeliveryOtpVerification.tsx); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts) |
 | Нерешённые зависимости | OQ-06, OQ-08, OQ-11 |
 
 - **FR-018-AC1:** Без verified OTP driver-signing ветка недоступна.
@@ -491,7 +491,7 @@
 | Альтернативные сценарии | Комментарии необязательны; exception note — отдельное поле с отдельным правилом. |
 | Исключения / ошибки | Изменённый OTP comment требует новой проверки; locked comments не редактируются. |
 | Связанные сущности | HandoffComments, Confirmation, Snapshot |
-| Источник | [Handoff comments specification](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/system-report/HANDOFF_COMMENTS_SIGNING_WIREFRAME.md); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [PickupSignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupSignatureScreen.tsx); [DeliverySignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DeliverySignatureScreen.tsx) |
+| Источник | [Handoff comments specification](../../docs/system-report/HANDOFF_COMMENTS_SIGNING_WIREFRAME.md); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [PickupSignatureScreen](../../wireframe/src/screens/PickupSignatureScreen.tsx); [DeliverySignatureScreen](../../wireframe/src/screens/DeliverySignatureScreen.tsx) |
 | Нерешённые зависимости | OQ-08 |
 
 - **FR-019-AC1:** Изменение driver comment требует новой driver signature.
@@ -514,7 +514,7 @@
 | Альтернативные сценарии | Task entry открывает конкретный Order/stop; saved Delivery draft восстанавливается. |
 | Исключения / ошибки | Unknown Order показывает not found; редактирование номера не оставляет доступным Confirm для предыдущего Order. |
 | Связанные сущности | Order, CargoRecord, EffectivePickupEvidence, DeliveryDraft |
-| Источник | [DropoffVerifyScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DropoffVerifyScreen.tsx); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts) |
+| Источник | [DropoffVerifyScreen](../../wireframe/src/screens/DropoffVerifyScreen.tsx); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts) |
 | Нерешённые зависимости | OQ-03, OQ-04 |
 
 - **FR-020-AC1:** Результат поиска соответствует введённому Order.
@@ -537,7 +537,7 @@
 | Альтернативные сценарии | Нет фото/измерений: комментарий с причиной допускает продолжение. Физический отказ/ошибка: сообщить диспетчеру и перейти к другой точке, оставив проблемную незавершённой. Если Pickup не locked, сохранить draft и направить на Pickup review. |
 | Исключения / ошибки | Storage/document-save failure оставляет форму для retry и не показывает успешный новый document save. |
 | Связанные сущности | DeliveryDraft, CargoRecord status, Order eBOL |
-| Источник | [DropoffVerifyScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DropoffVerifyScreen.tsx); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [DropoffVerifyScreen](../../wireframe/src/screens/DropoffVerifyScreen.tsx); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-04, OQ-07, OQ-08 |
 
 - **FR-021-AC1:** При отсутствии Delivery фото с объясняющим комментарием возможно продолжение; физическое несовпадение/отказ не даёт полного success и допускает переход к следующей точке.
@@ -557,10 +557,10 @@
 | Пользователь / роль | Контакт Delivery; водитель |
 | Предусловия | Pickup locked; Delivery review подготовлен. |
 | Основной сценарий | Review → signature/OTP контакта → driver signature → lock Delivery. |
-| Альтернативные сценарии | Повторное открытие locked Delivery read-only; комментарии подчиняются FR-019. |
-| Исключения / ошибки | Нет Pickup lock/Delivery evidence, другой Order, неполные confirmations — завершение запрещено. |
+| Альтернативные сценарии | Contact pending с причиной и подписью водителя по FR-017; follow-up не меняет исходный PDF. Повторное открытие locked Delivery read-only; комментарии подчиняются FR-019. |
+| Исключения / ошибки | Нет Pickup lock/Delivery evidence, другой Order, нет driver signature либо допустимого contact confirmation/исключения FR-017 — завершение запрещено. |
 | Связанные сущности | Order eBOL, DeliverySnapshot, Confirmation |
-| Источник | [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [DeliverySignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DeliverySignatureScreen.tsx) |
+| Источник | [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [DeliverySignatureScreen](../../wireframe/src/screens/DeliverySignatureScreen.tsx) |
 | Нерешённые зависимости | OQ-07, OQ-08 |
 
 - **FR-022-AC1:** Успешный Delivery lock переводит eBOL в completed.
@@ -583,7 +583,7 @@
 | Альтернативные сценарии | OTP marker заменяет подпись контакта; Supplemental отображает свою версию. |
 | Исключения / ошибки | Прямой вход без условий POD показывает blocking state, не пустой успешный документ. |
 | Связанные сущности | Order eBOL, POD projection, Snapshots |
-| Источник | [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [OrderPodScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/OrderPodScreen.tsx) |
+| Источник | [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [OrderPodScreen](../../wireframe/src/screens/OrderPodScreen.tsx) |
 | Нерешённые зависимости | OQ-06, OQ-08 |
 
 - **FR-023-AC1:** POD недоступен до Delivery lock.
@@ -606,7 +606,7 @@
 | Альтернативные сценарии | Порядок supplemental по version; позже добавленные места не переписывают старую версию. |
 | Исключения / ошибки | Неизвестный/недоступный document key не подменяется последней версией. |
 | Связанные сущности | DocumentVersion, HandoffSnapshot, PlaceIDs |
-| Источник | [orderDocumentDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderDocumentDomain.ts); [OrderDocumentScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/OrderDocumentScreen.tsx) |
+| Источник | [orderDocumentDomain](../../wireframe/src/orderDocumentDomain.ts); [OrderDocumentScreen](../../wireframe/src/screens/OrderDocumentScreen.tsx) |
 | Нерешённые зависимости | OQ-06, OQ-08 |
 
 - **FR-024-AC1:** Открытие original после supplemental показывает исходный состав.
@@ -629,7 +629,7 @@
 | Альтернативные сценарии | Cancel не меняет документ; error/retry не меняет signed snapshot. |
 | Исключения / ошибки | Недоступный канал/ошибка не показываются как доставленный production документ; повторную отправку определяет policy. |
 | Связанные сущности | DocumentVersion, Action attempt, Recipient |
-| Источник | [OrderDocumentActions](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/OrderDocumentActions.tsx); [OrderDocumentScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/OrderDocumentScreen.tsx) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [OrderDocumentActions](../../wireframe/src/OrderDocumentActions.tsx); [OrderDocumentScreen](../../wireframe/src/screens/OrderDocumentScreen.tsx) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-08, OQ-11 |
 
 - **FR-025-AC1:** PDF открывается для выбранной подписанной версии с её подтверждениями; доступ не зависит от signature/OTP метода.
@@ -652,7 +652,7 @@
 | Альтернативные сценарии | Не запрашивать копию; Change возвращает к contact и сбрасывает подписи; offline queue/error/retry локальны. |
 | Исключения / ошибки | Невалидный email блокирует завершение contact step при включённой копии; production delivery не реализована. |
 | Связанные сущности | Version, EmailCopyRequest, DeliveryAttempt |
-| Источник | [PickupSignatureScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PickupSignatureScreen.tsx); [documentEmailStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/documentEmailStore.ts); [Pickup email scope](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/docs/system-report/PICKUP_EMAIL_COPY_WIREFRAME.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [PickupSignatureScreen](../../wireframe/src/screens/PickupSignatureScreen.tsx); [documentEmailStore](../../wireframe/src/documentEmailStore.ts); [Pickup email scope](../../docs/system-report/PICKUP_EMAIL_COPY_WIREFRAME.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-08, OQ-11 |
 
 - **FR-026-AC1:** Без запроса email-копии handoff завершается; при подключённой интеграции невалидный адрес требует исправления либо отказа от опции.
@@ -675,7 +675,7 @@
 | Альтернативные сценарии | При camera/gallery unavailable сохранить причину отсутствия фото и продолжить грузовую операцию по BD-09. Фактические файлы хранить локально до подтверждённой синхронизации. |
 | Исключения / ошибки | Удаление конкретного фото не удаляет соседнее/чужую передачу; политика реальных размеров/формата — OQ-05. |
 | Связанные сущности | Photo, Evidence, Draft |
-| Источник | [photoEvidenceDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidenceDomain.ts); [PhotoEvidence](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/PhotoEvidence.tsx) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [photoEvidenceDomain](../../wireframe/src/photoEvidenceDomain.ts); [PhotoEvidence](../../wireframe/src/PhotoEvidence.tsx) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-05, OQ-09 |
 
 - **FR-027-AC1:** Удаление фото по ID сохраняет остальные фотографии.
@@ -698,7 +698,7 @@
 | Альтернативные сценарии | До lock фото draft можно менять; после lock применяется immutable evidence правило. |
 | Исключения / ошибки | Чужой Order/handoff/photo result не должен подтверждать новое evidence; поздний sync не подтверждает более свежую revision. |
 | Связанные сущности | Photo ID, Order, Handoff/version, Sync revision |
-| Источник | [photoEvidenceDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidenceDomain.ts); [orderEbolDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/orderEbolDomain.ts); [photoEvidence tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidence.test.ts) |
+| Источник | [photoEvidenceDomain](../../wireframe/src/photoEvidenceDomain.ts); [orderEbolDomain](../../wireframe/src/orderEbolDomain.ts); [photoEvidence tests](../../wireframe/src/photoEvidence.test.ts) |
 | Нерешённые зависимости | OQ-05, OQ-07 |
 
 - **FR-028-AC1:** Добавление Delivery photo не меняет original Pickup photos.
@@ -721,7 +721,7 @@
 | Альтернативные сценарии | Unknown/неполные measurements помечены; место доступно без Interstate. |
 | Исключения / ошибки | Ненайденное место не создаётся автоматически; история fixtures не authoritative серверный audit. |
 | Связанные сущности | CargoPlace, Order, Measurement, PlaceEvent |
-| Источник | [cargoPlaceTracking](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/cargoPlaceTracking.ts); [CargoPlaceScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/CargoPlaceScreen.tsx); [cargoDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/cargoDomain.ts) |
+| Источник | [cargoPlaceTracking](../../wireframe/src/cargoPlaceTracking.ts); [CargoPlaceScreen](../../wireframe/src/screens/CargoPlaceScreen.tsx); [cargoDomain](../../wireframe/src/cargoDomain.ts) |
 | Нерешённые зависимости | OQ-03, OQ-06 |
 
 - **FR-029-AC1:** Место без Trip открывается с Order и доступными атрибутами.
@@ -744,7 +744,7 @@
 | Альтернативные сценарии | Ранее выданные prototype/legacy labels требуют согласованного mapping, не немедленной переклейки. |
 | Исключения / ошибки | Коллизия/неподдержанный payload не создают новое место незаметно; symbology/replacement — OQ-09. |
 | Связанные сущности | CargoPlace identity, Label alias, Payload version |
-| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [placeLabelsDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/placeLabelsDomain.ts); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) |
+| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [placeLabelsDomain](../../wireframe/src/placeLabelsDomain.ts); [OpenAPI POC](../../backend/openapi.yaml) |
 | Нерешённые зависимости | OQ-03, OQ-09 |
 
 - **FR-030-AC1:** Reprint существующего места не меняет primary PlaceID.
@@ -767,7 +767,7 @@
 | Альтернативные сценарии | Можно печатать одно место; отмена preview не фиксирует успешную попытку. |
 | Исключения / ошибки | Пустой набор/недоступный printer/error показывают соответствующее состояние, не success. |
 | Связанные сущности | CargoPlace, Version filter, PrintSelection, PrintAttempt |
-| Источник | [placeLabelsDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/placeLabelsDomain.ts); [PlaceLabelsScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PlaceLabelsScreen.tsx); [labelPrintStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/labelPrintStore.ts) |
+| Источник | [placeLabelsDomain](../../wireframe/src/placeLabelsDomain.ts); [PlaceLabelsScreen](../../wireframe/src/screens/PlaceLabelsScreen.tsx); [labelPrintStore](../../wireframe/src/labelPrintStore.ts) |
 | Нерешённые зависимости | OQ-09 |
 
 - **FR-031-AC1:** Preview selected содержит только выбранные IDs.
@@ -790,7 +790,7 @@
 | Альтернативные сценарии | При printer unavailable продолжить сохранённый draft/review либо ручную проверку PlaceID; replacement не равен reprint. |
 | Исключения / ошибки | Не выдавать result имитации за real hardware acknowledgement; target attention policy — OQ-09. |
 | Связанные сущности | Label, PrintAttempt, Draft |
-| Источник | [labelPrintStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/labelPrintStore.ts); [PlaceLabelsScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PlaceLabelsScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
+| Источник | [labelPrintStore](../../wireframe/src/labelPrintStore.ts); [PlaceLabelsScreen](../../wireframe/src/screens/PlaceLabelsScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) |
 | Нерешённые зависимости | OQ-09 |
 
 - **FR-032-AC1:** Reprint содержит тот же PlaceID/active code.
@@ -813,7 +813,7 @@
 | Альтернативные сценарии | Повтор последнего кода — duplicate feedback; неизвестный код остаётся в текущем flow. |
 | Исключения / ошибки | Unknown/unsupported код не создаёт факт загрузки; QR decoder пока не подтверждён. |
 | Связанные сущности | PlaceID/Order reference, Scan result |
-| Источник | [ScanScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/ScanScreen.tsx); [placeScanDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/placeScanDomain.ts); [Baseline](../PROJECT_BASELINE.md) |
+| Источник | [ScanScreen](../../wireframe/src/screens/ScanScreen.tsx); [placeScanDomain](../../wireframe/src/placeScanDomain.ts); [Baseline](../PROJECT_BASELINE.md) |
 | Нерешённые зависимости | OQ-09 |
 
 - **FR-033-AC1:** Скан известного PlaceID открывает результат этого места.
@@ -836,7 +836,7 @@
 | Альтернативные сценарии | В UI допускается явный выбор/снятие отметки и Load/Receive all remaining до close. |
 | Исключения / ошибки | Чужое место/manifest не принимается; duplicate сообщает already loaded/received. |
 | Связанные сущности | CargoPlace, LoadSelection, ReceiveSelection, Manifest |
-| Источник | [InterstateLoadingScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateLoadingScreen.tsx); [InterstateUnloadingScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateUnloadingScreen.tsx); [interstateDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateDomain.ts) |
+| Источник | [InterstateLoadingScreen](../../wireframe/src/screens/InterstateLoadingScreen.tsx); [InterstateUnloadingScreen](../../wireframe/src/screens/InterstateUnloadingScreen.tsx); [interstateDomain](../../wireframe/src/interstateDomain.ts) |
 | Нерешённые зависимости | OQ-04, OQ-09 |
 
 - **FR-034-AC1:** Повторный ввод одного PlaceID не увеличивает число мест.
@@ -859,7 +859,7 @@
 | Альтернативные сценарии | При смене origin/destination selection очищается; нет eligible — Start loading disabled. |
 | Исключения / ошибки | Выбор того же склада на обеих сторонах недоступен; разрешённые lanes и gate signed pickup требуют решения. |
 | Связанные сущности | Branch/Warehouse, Direction, Truck, CargoRecord |
-| Источник | [interstateDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateDomain.ts); [InterstateScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateScreen.tsx); [interstateStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateStore.tsx) |
+| Источник | [interstateDomain](../../wireframe/src/interstateDomain.ts); [InterstateScreen](../../wireframe/src/screens/InterstateScreen.tsx); [interstateStore](../../wireframe/src/interstateStore.tsx) |
 | Нерешённые зависимости | OQ-02, OQ-03, OQ-08 |
 
 - **FR-035-AC1:** В eligible нет records другого origin/destination.
@@ -882,7 +882,7 @@
 | Альтернативные сценарии | Частичный набор допустим; View trip details возвращает review. Target requires confirmed manifest, но AS-IS generatedTrip хранит только totals. |
 | Исключения / ошибки | Пустой review перенаправляет к Loading; fixed sample IDs/date и memory-only selection не production numbering/persistence. |
 | Связанные сущности | Trip, Loaded manifest concept, CargoPlace, Interstate BOL |
-| Источник | [InterstateReviewScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateReviewScreen.tsx); [interstateDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateDomain.ts); [interstateStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateStore.tsx); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
+| Источник | [InterstateReviewScreen](../../wireframe/src/screens/InterstateReviewScreen.tsx); [interstateDomain](../../wireframe/src/interstateDomain.ts); [interstateStore](../../wireframe/src/interstateStore.tsx); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
 | Нерешённые зависимости | OQ-03, OQ-07, OQ-08 |
 
 - **FR-036-AC1:** Выбор 1 из 11 мест даёт 1 place в review/Trip summary.
@@ -905,7 +905,7 @@
 | Альтернативные сценарии | Receive all remaining, снять unsigned отметку; saved receiving draft восстанавливается. |
 | Исключения / ошибки | Unknown Trip/чужое место не создают receiving факт; завершённый Trip открывается read-only result. |
 | Связанные сущности | Trip, Manifest, ReceiveDraft, PlaceID |
-| Источник | [InterstateUnloadingScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateUnloadingScreen.tsx); [interstateStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateStore.tsx); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
+| Источник | [InterstateUnloadingScreen](../../wireframe/src/screens/InterstateUnloadingScreen.tsx); [interstateStore](../../wireframe/src/interstateStore.tsx); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
 | Нерешённые зависимости | OQ-03, OQ-04 |
 
 - **FR-037-AC1:** Receiving одного места уменьшает missing на одно.
@@ -928,7 +928,7 @@
 | Альтернативные сценарии | Continue receiving возвращает к вводу; полный manifest закрывается без missing acknowledgment. |
 | Исключения / ошибки | Missing без acknowledgment блокирует Confirm; server close и real discrepancies — OQ-04/07. |
 | Связанные сущности | Receiving result, Missing PlaceIDs, Trip status |
-| Источник | [InterstateUnloadingScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateUnloadingScreen.tsx); [interstateStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateStore.tsx); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
+| Источник | [InterstateUnloadingScreen](../../wireframe/src/screens/InterstateUnloadingScreen.tsx); [interstateStore](../../wireframe/src/interstateStore.tsx); [Confirmed flow decisions](../decisions/DECISION_LOG.md) |
 | Нерешённые зависимости | OQ-04, OQ-07 |
 
 - **FR-038-AC1:** При missing>0 без acknowledgment Confirm disabled.
@@ -951,7 +951,7 @@
 | Альтернативные сценарии | Из созданного Trip прямой Open Interstate BOL; нет совпадений — empty state. |
 | Исключения / ошибки | Unknown BOL не подменяется чужим; реальная генерация/нумерация/доставка ещё не подтверждены. |
 | Связанные сущности | Interstate BOL, Trip, Archive record |
-| Источник | [interstateDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateDomain.ts); [InterstateBolsScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateBolsScreen.tsx); [InterstateBolScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateBolScreen.tsx); [BOL decisions](../references/BOL_DECISION_LOG.md) |
+| Источник | [interstateDomain](../../wireframe/src/interstateDomain.ts); [InterstateBolsScreen](../../wireframe/src/screens/InterstateBolsScreen.tsx); [InterstateBolScreen](../../wireframe/src/screens/InterstateBolScreen.tsx); [BOL decisions](../references/BOL_DECISION_LOG.md) |
 | Нерешённые зависимости | OQ-06, OQ-08 |
 
 - **FR-039-AC1:** Поиск по TripID находит связанный BOL.
@@ -974,7 +974,7 @@
 | Альтернативные сценарии | Операции могут выполняться отдельно; нет обязанности создавать Interstate manifest для local. |
 | Исключения / ошибки | Не выводить автоматически следующий stop/статус RouteRun из одного подтверждения. |
 | Связанные сущности | Order, Pickup, Dropoff, movement_type |
-| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md); [App.tsx](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/App.tsx) |
+| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md); [App.tsx](../../wireframe/src/App.tsx) |
 | Нерешённые зависимости | OQ-01, OQ-03 |
 
 - **FR-040-AC1:** Local Pickup проходит без обязательного Interstate Trip.
@@ -997,7 +997,7 @@
 | Альтернативные сценарии | Отсутствующую/ошибочную точку уточнить с диспетчером; проблемную можно пропустить без success. |
 | Исключения / ошибки | Изменения плана после начала работы — RQ-03; нет автоматического закрытия второй точки. |
 | Связанные сущности | Order, RouteRun, Task pair |
-| Источник | [Baseline](../PROJECT_BASELINE.md); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Same Day KB](https://github.com/yarsuleimenov-code/Mobile_app/blob/main/knowledge-base/mobile-app/ru/same-day.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [Baseline](../PROJECT_BASELINE.md); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Same Day KB](../../knowledge-base/mobile-app/ru/same-day.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | Технический mapping Spoke и RQ-03; включение внутренней orchestration не требуется. |
 
 - **FR-041-AC1:** Mobile App показывает отдельные назначенные Pickup/Dropoff и не создаёт пару/новое назначение самостоятельно.
@@ -1020,7 +1020,7 @@
 | Альтернативные сценарии | Damage с описанием и подтверждениями допускает handoff; недостающие сведения с комментарием — FR-014/021. |
 | Исключения / ошибки | Без решения нельзя подменять отказ/partial на matches=true или completed. |
 | Связанные сущности | Handoff outcome, Discrepancy, Order, Task |
-| Источник | [Baseline](../PROJECT_BASELINE.md); [DropoffVerifyScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/DropoffVerifyScreen.tsx); [InterstateUnloadingScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/InterstateUnloadingScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [Baseline](../PROJECT_BASELINE.md); [DropoffVerifyScreen](../../wireframe/src/screens/DropoffVerifyScreen.tsx); [InterstateUnloadingScreen](../../wireframe/src/screens/InterstateUnloadingScreen.tsx); [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | RQ-02/03 для correction/активных назначений; Interstate outcomes отложены. |
 
 - **FR-042-AC1:** При отказе можно сообщить диспетчеру и открыть следующую точку без отметки completed проблемной.
@@ -1067,7 +1067,7 @@
 | Альтернативные сценарии | Offline сообщение в queue; failure → Retry; incoming меняет unread. |
 | Исключения / ошибки | Local sent не подтверждает provider delivery; неизвестный Order/канал не использует чужой контакт. |
 | Связанные сущности | Order, Thread, Message, Sender, DeliveryState |
-| Источник | [communicationDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/communicationDomain.ts); [OrderCommunicationsScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/a524ea0b8dda7701053c9fe25bc0eed73efa8119/wireframe/src/screens/OrderCommunicationsScreen.tsx); [CommunicationsScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/0c948b46ff7ae4fe9e13de2956a63be8480253e8/wireframe/src/screens/CommunicationsScreen.tsx) |
+| Источник | [communicationDomain](../../wireframe/src/communicationDomain.ts); [OrderCommunicationsScreen](../../wireframe/src/screens/OrderCommunicationsScreen.tsx); [CommunicationsScreen](../../wireframe/src/screens/CommunicationsScreen.tsx) |
 | Нерешённые зависимости | OQ-06, OQ-07, OQ-11 |
 
 - **FR-044-AC1:** Отправленное сообщение появляется только в thread выбранного Order.
@@ -1092,7 +1092,7 @@
 | Альтернативные сценарии | Call из thread; отмена до соединения; повтор; внутренний уход с активного call; Mute/Speaker; пустая выдача; выбранный при нескольких совпадениях Order помечен Selected order. |
 | Исключения / ошибки | Offline запрещает Start, но не чтение истории; без подходящего thread перезвон недоступен. Входящие — fixtures, не provider events. Реальные incoming, receipts, background audio и recovery активного звонка после reload/crash отсутствуют. |
 | Связанные сущности | Order, Contact, CommunicationThread, CustomerCall; UI CallStatus отдельно от результата истории |
-| Источник | [OrderCallScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/0c948b46ff7ae4fe9e13de2956a63be8480253e8/wireframe/src/screens/OrderCallScreen.tsx); [CustomerCallsList](https://github.com/yarsuleimenov-code/Mobile_app/blob/0c948b46ff7ae4fe9e13de2956a63be8480253e8/wireframe/src/screens/CustomerCallsList.tsx); [callDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/0c948b46ff7ae4fe9e13de2956a63be8480253e8/wireframe/src/callDomain.ts); [communicationStore](https://github.com/yarsuleimenov-code/Mobile_app/blob/0c948b46ff7ae4fe9e13de2956a63be8480253e8/wireframe/src/communicationStore.tsx) |
+| Источник | [OrderCallScreen](../../wireframe/src/screens/OrderCallScreen.tsx); [CustomerCallsList](../../wireframe/src/screens/CustomerCallsList.tsx); [callDomain](../../wireframe/src/callDomain.ts); [communicationStore](../../wireframe/src/communicationStore.tsx) |
 | Нерешённые зависимости | OQ-01, OQ-11 |
 
 - **FR-045-AC1:** UI Start/End переводит reference call в соответствующие состояния.
@@ -1115,7 +1115,7 @@
 | Альтернативные сценарии | Offline остаётся pending; error→retry; conflict требует явного действия в reference. |
 | Исключения / ошибки | Rejected/conflict не превращаются молча в synced; real reconciliation определяется OQ-07. |
 | Связанные сущности | Operation/photo QueueItem, Revision, Sync state |
-| Источник | [photoEvidenceDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidenceDomain.ts); [useEvidenceSync](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/useEvidenceSync.ts); [photoEvidence tests](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/photoEvidence.test.ts) |
+| Источник | [photoEvidenceDomain](../../wireframe/src/photoEvidenceDomain.ts); [useEvidenceSync](../../wireframe/src/useEvidenceSync.ts); [photoEvidence tests](../../wireframe/src/photoEvidence.test.ts) |
 | Нерешённые зависимости | OQ-07 |
 
 - **FR-046-AC1:** Offline изменение сохраняет pending, не server confirmed.
@@ -1138,7 +1138,7 @@
 | Альтернативные сценарии | Reset только с подтверждением; Cancel сохраняет данные; help ведёт к инструкциям. |
 | Исключения / ошибки | Production доступ к reset/role switch не утверждён; перенос controls в рабочее приложение не обязателен. |
 | Связанные сущности | ScenarioContext, Local data, Help links |
-| Источник | [AGENTS.md](../references/AGENTS.md); [PrototypeControlsScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/PrototypeControlsScreen.tsx); [MoreScreen](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/screens/MoreScreen.tsx) |
+| Источник | [AGENTS.md](../references/AGENTS.md); [PrototypeControlsScreen](../../wireframe/src/screens/PrototypeControlsScreen.tsx); [MoreScreen](../../wireframe/src/screens/MoreScreen.tsx) |
 | Нерешённые зависимости | OQ-01, OQ-06 |
 
 - **FR-047-AC1:** Administration открывается по сохранённому меню/route.
@@ -1161,7 +1161,7 @@
 | Альтернативные сценарии | Смена assignment, offline cached access, revoked/expired session — согласовать отдельно. |
 | Исключения / ошибки | Незарегистрированный/недействительный online actor не выполняет защищённые запросы; offline expiry/revocation требует NFR-010. |
 | Связанные сущности | User, Role/Capability, Assignment, Branch scope, Session |
-| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md); [OpenAPI POC](../../backend/openapi.yaml) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-06, OQ-12 |
 
 - **FR-048-AC1:** Два зарегистрированных пользователя получают все данные/доступные действия без branch/assignment запрета в Release 1.
@@ -1184,7 +1184,7 @@
 | Альтернативные сценарии | Same Branch допускает local types по явному назначению; interbranch rules требуют решения. |
 | Исключения / ошибки | Несовместимый type/assignment не проходит согласованную проверку; UI selector не нормативный master. |
 | Связанные сущности | Order movement_type, Branch, Warehouse, RouteRun, Trip |
-| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [cargoDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/cargoDomain.ts); [interstateDomain](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/wireframe/src/interstateDomain.ts); [Baseline](../PROJECT_BASELINE.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [cargoDomain](../../wireframe/src/cargoDomain.ts); [interstateDomain](../../wireframe/src/interstateDomain.ts); [Baseline](../PROJECT_BASELINE.md) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-02, OQ-03 |
 
 - **FR-049-AC1:** Ни Task, ни RouteRun не становятся вторым владельцем movement_type.
@@ -1207,7 +1207,7 @@
 | Альтернативные сценарии | Separate barcode проект остаётся независимым до согласованного обмена; transition legacy требует решения. |
 | Исключения / ошибки | Нельзя считать fixture import живым обменом; один факт не имеет двух конкурирующих masters. |
 | Связанные сущности | Source identity, ExternalID, Order/Task/Trip, Integration outcome |
-| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md); [OpenAPI POC](https://github.com/yarsuleimenov-code/Mobile_app/blob/1abe03ce0cd54697dedf713a0657c5f41f69ece3/backend/openapi.yaml) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
+| Источник | [Stage 0 PD-001–014](../references/STAGE_0_PRODUCT_DECISIONS.md); [Baseline](../PROJECT_BASELINE.md); [OpenAPI POC](../../backend/openapi.yaml) ; [Согласованные BD](RELEASE_1_DECISIONS.md), owner 2026-10-16 |
 | Нерешённые зависимости | OQ-03, OQ-08, OQ-11, OQ-13 |
 
 - **FR-050-AC1:** Для каждого включённого объекта есть утверждённый master и immutable external mapping.
@@ -1258,7 +1258,7 @@ Reference округляет объём до двух десятичных зн�
 | Контекст Order/stop/revision | Нельзя подтвердить чужой заказ/stale review; выбор нового Order явный | FR-002/014/020 |
 | Pickup readiness | Сохранённый draft, достоверный контекст Order/places; недоступные сведения/фото с обязательным комментарием BD-09, без выдуманных значений | FR-011–014 |
 | Damage | Exception reason обязателен при damage; damage не блокирует handoff при evidence | FR-017/021/022 |
-| Signing | Verified contact signature/OTP + driver; без review/locked prerequisites подпись не принимается | FR-016–019/022 |
+| Signing | Contact signature/verified OTP либо допустимый contact pending с причиной по FR-017 для original Pickup/Delivery; driver signature обязательна. Без review/locked prerequisites подпись не принимается | FR-016–019/022 |
 | Supplemental | Новые IDs/version; unsigned additions блокируют Delivery confirmation | FR-015/020/021 |
 | Loading/receiving | Проверка membership; duplicate не удваивает, unknown не меняет состав; missing requires acknowledgment | FR-034–038 |
 | Storage/sync failure | Не объявлять сохранение/подтверждение, которого не произошло; сохранить возможность retry; серверные гарантии отдельно | FR-011/021/046, NFR-001–006 |

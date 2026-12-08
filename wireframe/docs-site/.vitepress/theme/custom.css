@@ -24,7 +24,8 @@
 }
 
 .vp-doc table {
-  min-width: 640px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .vp-doc a {
